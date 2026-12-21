@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1531">
+    <title>Whip NS</title>
+    <link rel="stylesheet" href="./rogdoll.css">
+    <style>
+        body { margin: 0; background: #0d1531; }
+        #play { height: 100%; }
+        [hidden] { display: none !important; }
+    </style>
+    <script type="module" src="./app.js"></script>
+</head>
+<body>
+    <main class="wr-game wr-at-home" aria-label="Whip NS">
+        <svg class="wr-logo" viewBox="0 0 268 98" aria-label="Whip NS" role="img">
+            <defs>
+                <linearGradient id="wr-gold" x2="0" y2="1">
+                    <stop stop-color="#ffff92"/><stop offset=".48" stop-color="#ffde32"/><stop offset="1" stop-color="#ff8318"/>
+                </linearGradient>
+                <linearGradient id="wr-frost" x2="0" y2="1">
+                    <stop stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#a9ddff"/>
+                </linearGradient>
+            </defs>
+            <g transform="rotate(-4 130 46) skewX(-12)" stroke="#10182f" stroke-linejoin="round">
+                <path fill="#151b35" stroke-width="7" d="M19 22H261L256 64 230 69 246 75 92 73 37 80 59 69H23L39 60Z"/>
+                <path fill="#3afaff" stroke="none" d="M9 37H48L44 42Z M6 54H43L45 59Z M43 77L104 66 236 71 114 73Z"/>
+                <g font-size="62" letter-spacing="-2" stroke-width="8" paint-order="stroke fill">
+                    <text x="28" y="64" fill="url(#wr-frost)" textLength="140" lengthAdjust="spacingAndGlyphs">WHIP</text>
+                    <text x="176" y="64" fill="url(#wr-gold)" textLength="80" lengthAdjust="spacingAndGlyphs">NS</text>
+                </g>
+            </g>
+        </svg>
+        <div class="wr-menu">
+            <div class="wr-cast" aria-hidden="true">
+                <i class="wr-silas"></i><i class="wr-nolan"></i>
+            </div>
+            <div class="wr-choices" role="group" aria-label="Choose a mode">
+                <h1>Choose a mode</h1>
+                <button id="levels" type="button" class="wr-choice wr-levels">
+                    <span>Levels</span>
+                    <small>Clear each stage</small>
+                </button>
+                <button id="targets" type="button" class="wr-choice wr-targets">
+                    <span>Targets</span>
+                    <small>60-second challenge</small>
+                </button>
+            </div>
+        </div>
+        <div id="play" hidden>
+            <canvas class="wr-arena" aria-label="Drag any limb and release to throw. Arrow keys also launch your character. Press P to pause and M to toggle sound."></canvas>
+            <header class="wr-header">
+                <div class="wr-scoreboard" hidden>
+                    <div class="wr-clock" aria-label="Time left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="13.5" r="8.2"/><path d="M10 2h4m-2 0v3m7 2 1.5-1.5M12 9v5l3 1"/>
+                        </svg>
+                        <span></span>
+                    </div>
+                    <div class="wr-score"><span>Score</span><strong></strong></div>
+                    <div class="wr-best" aria-label="Best score" title="Best score">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 3h12v5q0 7-6 8-6-1-6-8z" fill="currentColor"/><path d="M6 5H2q0 8 6 8m10-8h4q0 8-6 8m-4 3v4m-4 1h8"/>
+                        </svg>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="wr-level" role="status">
+                    <span id="level-number"></span>
+                    <span id="gems" role="img"></span>
+                </div>
+                <div class="wr-controls">
+                    <button id="home" type="button" class="wr-control" aria-label="Home" title="Home">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m2.5 11 9.5-8 9.5 8M5 9v11h5v-7h4v7h5V9"/>
+                        </svg>
+                    </button>
+                    <button id="restart" type="button" class="wr-control" aria-label="Restart" title="Restart">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 9a8 8 0 1 1 0 6M4 4v5.5h5.5"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="wr-clear" role="status" hidden>Level clear!</div>
+            <div class="wr-players" role="group" aria-label="Choose character"></div>
+            <template id="portrait">
+                <button type="button">
+                    <svg aria-hidden="true"><image href="./players.png" width="1536" height="1024"/></svg>
+                    <span></span>
+                </button>
+            </template>
+            <div class="wr-hint" role="status" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 13V6a1.6 1.6 0 0 1 3.2 0v4l1-1.1q1.3-.8 2.3.9 2-.9 3 1 3-.5 3 2.5V16q0 6-6.2 6H12q-3 0-5.4-3l-4-5q-.1-3.4 3-1.9L7 13Z" fill="currentColor" stroke-width="1.3"/>
+                    <path d="M3.6 7a5 5 0 1 1 10-.5" stroke-width="1.5"/>
+                </svg>
+                <span id="level-hint"></span>
+                <span id="targets-hint" hidden><b>Drag &amp; fling</b> to hit the targets!</span>
+            </div>
+            <dialog id="paused" class="wr-dialog" aria-labelledby="pause-title">
+                <button id="close" type="button" class="wr-control" aria-label="Close" title="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                        <path d="m6 6 12 12M18 6 6 18"/>
+                    </svg>
+                </button>
+                <h2 id="pause-title">Paused</h2>
+                <p id="instructions"></p>
+                <p>Use the arrow keys to launch, P to pause and M to toggle sound.</p>
+                <button id="resume" type="button" class="wr-action" autofocus>Resume</button>
+                <button type="button" class="wr-switch-mode">Home</button>
+            </dialog>
+            <dialog id="finished" class="wr-dialog" aria-labelledby="finish-title">
+                <h2 id="finish-title">Time’s up!</h2>
+                <div class="wr-result"></div>
+                <p>Best score · <span id="best-score"></span></p>
+                <button id="again" type="button" class="wr-action">Play again</button>
+                <button type="button" class="wr-switch-mode">Home</button>
+            </dialog>
+        </div>
+    </main>
+</body>
+</html>

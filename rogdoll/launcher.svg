@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="320" viewBox="0 0 400 320">
+  <defs>
+    <radialGradient id="aura">
+      <stop stop-color="#f0ffff"/>
+      <stop offset=".27" stop-color="#3bffff" stop-opacity=".96"/>
+      <stop offset=".52" stop-color="#14efff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#00caff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="charge" x2="0" y2="1">
+      <stop stop-color="#04a5f1"/>
+      <stop offset=".28" stop-color="#8affff"/>
+      <stop offset=".54" stop-color="#1bffff"/>
+      <stop offset="1" stop-color="#0072d4"/>
+    </linearGradient>
+    <linearGradient id="orange" x2=".12" y2="1">
+      <stop stop-color="#ffcf31"/>
+      <stop offset=".45" stop-color="#ff9621"/>
+      <stop offset="1" stop-color="#f04a14"/>
+    </linearGradient>
+    <g id="coil">
+      <path d="M0-1Q-33 35 0 100L15 101Q-12 43 15-2Z" fill="url(#charge)" stroke="#006faa" stroke-width="2"/>
+      <path d="M5 3Q-13 28-4 68" stroke="#cdffff" stroke-width="4" fill="none"/>
+    </g>
+    <g id="bolt" stroke-width="2.5">
+      <circle r="6" fill="#526580"/>
+      <path d="M-4-2Q-1-6 3-3" fill="none" stroke="#bcc8d4" stroke-width="1.4"/>
+      <path d="M-2 2L2-2"/>
+    </g>
+  </defs>
+  <!-- All parts share the muzzle origin. The barrel recedes toward the upper left. -->
+  <g transform="matrix(.8 .6 -.6 .8 70 64)" fill="#101c33" stroke="#081427" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 35L217 12 285 28 360 121 333 237 196 170 162 142 142 94Z" fill="#162438"/>
+    <path d="M137 71L174 92 189 123 215 137 205 154 171 143 149 102Z" fill="#374967" stroke-width="3"/>
+    <!-- Glove fingers curl under the front grip. -->
+    <path d="M163 93L139 84 126 64 134 47 161 42 194 60 203 85 192 99Z" fill="#304463"/>
+    <path d="M138 84L165 89 185 104 199 119 188 136 161 130 138 115 130 96Z" fill="#23324e"/>
+    <path d="M134 69L140 54 159 51 174 58 145 62Z M137 95L143 89 160 94 168 104 146 99Z" fill="#687b96" stroke="none"/>
+    <path d="M181 115L193 110 224 125 246 151 237 168 201 157 173 137Z" fill="#344362"/>
+    <path d="M188 111L185 88 197 70 229 62 252 85 287 134 268 181 228 161Z" fill="#202f46"/>
+    <path d="M194 94L198 81 218 77 239 101 231 123 208 120Z" fill="#384966" stroke-width="3"/>
+    <path d="M196 95L199 83 217 79 226 91 206 91 200 103Z" fill="#697d98" stroke="none"/>
+    <path d="M209 119L231 122 239 102 231 105 226 115Z" fill="#152137" stroke="none"/>
+    <path d="M251 97L278 85 326 104 303 189 265 182 245 155Z" fill="url(#orange)"/>
+    <!-- Front discharge fork and ribbed capacitor. -->
+    <path d="M5-17L32-32 147-52 160 59 32 33 8 18Z" fill="#364765"/>
+    <path d="M3-10L39-22 48 19 7 14Z" fill="url(#charge)" stroke="#0677a9" stroke-width="2"/>
+    <path d="M43-43L114-53Q84-6 104 52L39 37Q15-6 43-43Z" fill="#0e2c48"/>
+    <use xlink:href="#coil" transform="translate(51 -38) scale(.91 .76)"/>
+    <use xlink:href="#coil" transform="translate(73 -42) scale(1 .85)"/>
+    <use xlink:href="#coil" transform="translate(97 -47) scale(1.04 .96)"/>
+    <path d="M35-45L59-45 39-24 4-17-7-21-10-31Z" fill="#506780"/>
+    <path d="M-6-30L34-43 53-43 34-37 1-25Z" fill="#c7d6e0" stroke="none"/>
+    <path d="M-4-19L35-31 46-30 38-21 5-14Z" fill="#1f3149" stroke-width="3"/>
+    <path d="M-4 17L27 13 44 39 33 43-6 30Z" fill="#2a3d59"/>
+    <path d="M0 19L21 17 31 27 4 25Z" fill="#6291ad" stroke="none"/>
+    <path d="M19-35L33-38 28-29 14-26Z M12 26L26 28 30 37 15 32Z" fill="#ffad26" stroke="none"/>
+    <path d="M31-4L48-11 89-10 91 7 46 6 31 2Z" fill="#152542" stroke-width="3"/>
+    <path d="M38-2L48-7 85-6" fill="none" stroke="#88aec0" stroke-width="2.6"/>
+    <!-- Flared metal shroud. -->
+    <path d="M112-59L159-66 159 67 102 53Q74-8 112-59Z" fill="#354e6c"/>
+    <path d="M118-51Q86-5 111 50" stroke="#122338" stroke-width="14" fill="none"/>
+    <path d="M119-51Q87-5 112 50" stroke="url(#charge)" stroke-width="7" fill="none"/>
+    <path d="M115-45Q103-25 101-8" stroke="#e7ffff" stroke-width="2.7" fill="none"/>
+    <path d="M106-46L126-73 181-81 190-62 155-41 121-35Z" fill="#546783"/>
+    <path d="M111-47L129-69 170-76 142-62Z" fill="#97aabe" stroke="none"/>
+    <path d="M102 31L126 38 133 59 112 56Z" fill="#1c2d49" stroke-width="3"/>
+    <!-- Raised back rail. -->
+    <path d="M165-77L192-103 259-112 274-96 342-101 396-84 320-42 155-47Z" fill="#2e435c"/>
+    <path d="M181-84L197-98 250-105 243-97Z" fill="#8295ad" stroke="none"/>
+    <path d="M206-95L232-99" stroke="#5efaff" stroke-width="4"/>
+    <path d="M150-53L195-83 262-93 332-100 450-130 447 98 321 103 247 82 147 66 121 34 119-19Z" fill="#23324b"/>
+    <path d="M130 20L192 41 244 59 343 61 377 94 252 87 158 67 130 48Z" fill="#3c526d" stroke-width="4"/>
+    <path d="M155 51L198 61 215 75 172 68Z M229 73L267 81 283 92 242 84Z" fill="#0c1a2d" stroke-width="2"/>
+    <path d="M160 39L200 48 208 55 168 47Z M216 52L230 55 239 62 224 59Z" fill="#6bf7ff" stroke="none"/>
+    <!-- Two-tone casing, bevels and racing stripes. -->
+    <path d="M127-29L144-66 182-86 238-93 252-81 303-90 348-65 333-23 289-11 236 45 164 35 128 13 119-5Z" fill="url(#orange)"/>
+    <path d="M131-29L148-63 185-83 235-89 245-82 177-63 157-27Z" fill="#ffcf35" stroke="none"/>
+    <path d="M133-32L148-63 183-81 221-86" fill="none" stroke="#fff4b0" stroke-width="4"/>
+    <path d="M123-6L129 1 167 20 232 29 255 4 283-6 236 42 165 32 130 11Z" fill="#cb3d20" stroke="none"/>
+    <path d="M129-26L158-25 181-61 242-78" fill="none" stroke="#b3491a" stroke-width="3"/>
+    <path d="M207-82L229-86 188-22 173 19 156 10 173-31Z M238-86L246-80 204-16 188 22 182 21 197-19Z" fill="#fff6df" stroke="none"/>
+    <path d="M175-31L207-80M198-19L238-84" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M245-77L255-79 298-86 275-70 247-66 218-30Z" fill="#ffca39" stroke="none"/>
+    <path d="M238-48L267-54 276-48 247-42Z M226-33L252-38 261-32 234-27Z M217-18L240-21 245-15 222-12Z" stroke-width="2"/>
+    <use xlink:href="#bolt" x="141" y="-8"/>
+    <use xlink:href="#bolt" x="214" y="15"/>
+    <!-- Rear housing and recessed power cell. -->
+    <path d="M221 50L247-4 291-46 349-53 380-26 400 63 345 98 278 80Z" fill="#172a42"/>
+    <path d="M224 47L251-5 293-42 342-47 322-32 284-26 248 10 241 44Z" fill="#516784" stroke="none"/>
+    <path d="M288-76L313-101 359-112 447-114 449 33 376 59 348 48 343-7 310-38 278-43Z" fill="url(#orange)"/>
+    <path d="M289-76L316-98 385-111 397-94 317-78 305-60 284-57Z" fill="#ffc935" stroke="none"/>
+    <path d="M289-74L316-97 366-106" fill="none" stroke="#ffefab" stroke-width="5"/>
+    <path d="M328-72L346-90 359-91 341-72Z M349-74L368-94 381-95 362-75Z M371-77L390-97 403-98 384-78Z" stroke-width="2"/>
+    <path d="M300-49L321-58 361-48 377-25 404 7 363 35 344 0 333-24Z" fill="#d94717" stroke-width="3"/>
+    <g transform="translate(291 21) rotate(25)">
+      <ellipse rx="48" ry="59" fill="#405472"/>
+      <ellipse rx="40" ry="51" fill="#0d1b2f" stroke-width="3"/>
+      <ellipse rx="33" ry="43" fill="#0b455e" stroke="url(#charge)" stroke-width="7"/>
+      <path d="M-30-17Q-22-40-8-42" stroke="#fff" fill="none" stroke-width="3"/>
+      <path transform="rotate(-55)" d="M-6-28H14L2-6H16L-13 30-6 6H-19Z" fill="#b5ffff" stroke="none"/>
+    </g>
+    <!-- The tether leaves the center of this plasma ball at (70, 64). -->
+    <circle r="54" fill="url(#aura)" stroke="none"/>
+    <circle r="15" fill="#31fbff" stroke="#afffff" stroke-width="2"/>
+    <circle r="9" fill="white" stroke="none"/>
+    <path d="M-16-8L-20 5-9 12-6 19M9 11L16 6 12 1 19-9" stroke="#a0ffff" fill="none" stroke-width="2.7"/>
+  </g>
+</svg>

@@ -1,0 +1,161 @@
+import { createGame, initialRound } from "./game.js";
+import { characters } from "./character.js";
+
+const key = "toolbox.whipRush.";
+
+function read(name, fallback) {
+    try {
+        return JSON.parse(localStorage.getItem(key + name)) ?? fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function store(name, value) {
+    try {
+        localStorage.setItem(key + name, JSON.stringify(value));
+    } catch {
+        // Private browsing can disable storage. The current session is still playable.
+    }
+}
+
+const find = selector => document.querySelector(selector);
+const paused = find("#paused");
+const finished = find("#finished");
+const players = find(".wr-players");
+const gems = find("#gems");
+const play = find("#play");
+const menu = find(".wr-menu");
+const root = find(".wr-game");
+let game;
+let player = characters[0];
+let round = initialRound;
+let best = Number(read("best", 0)) || 0;
+let sound = read("sound", true);
+
+for (const character of characters) {
+    const button = find("#portrait").content.firstElementChild.cloneNode(true);
+    button.querySelector("svg").setAttribute("viewBox", character.portrait);
+    button.querySelector("span").textContent = character.label;
+    button.setAttribute("aria-pressed", character === characters[0]);
+    button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") === "true") return;
+        player = character;
+        game.placePlayer(player);
+        for (const option of players.children) option.setAttribute("aria-pressed", option === button);
+    });
+    players.append(button);
+}
+
+function render(next) {
+    round = next;
+    const { timed, started, seconds, score, level, cleared, total, hint } = round;
+    const complete = !timed && cleared === total;
+    root.classList.toggle("wr-fair", !!round.fair);
+    find(".wr-scoreboard").hidden = !timed;
+    find(".wr-level").hidden = timed;
+    find(".wr-clear").hidden = !complete;
+    players.hidden = complete || (!timed && total !== 1);
+    find(".wr-hint").hidden = timed ? started : complete || !hint;
+    find("#targets-hint").hidden = !timed;
+    find("#level-hint").hidden = timed;
+
+    if (!timed) {
+        find("#level-number").textContent = "Level " + level;
+        find("#level-hint").textContent = hint || "";
+        gems.setAttribute("aria-label", cleared + " of " + total + " cleared");
+        gems.replaceChildren();
+        for (let i = 0; i < total; i++) {
+            const gem = document.createElement("i");
+            gem.classList.toggle("wr-lit", i < cleared);
+            gems.append(gem);
+        }
+        return;
+    }
+
+    if (score > best) {
+        best = score;
+        store("best", best);
+    }
+    find(".wr-clock").classList.toggle("wr-urgent", seconds <= 10);
+    find(".wr-clock span").textContent = seconds === 60 ? "1:00" : "0:" + String(seconds).padStart(2, "0");
+    find(".wr-score strong").textContent = score;
+    find(".wr-best span").textContent = best;
+    if (seconds === 0 && !finished.open) {
+        find(".wr-result").textContent = score;
+        find("#best-score").textContent = best;
+        finished.showModal();
+    }
+}
+
+function pause() {
+    if (paused.open || finished.open) return;
+    game.pause(true);
+    find("#instructions").textContent = round.timed
+        ? "Fling your character into targets. Chain hits for up to 5× points."
+        : "Follow the level hint. A miss returns that character to the platform.";
+    paused.showModal();
+}
+
+function resume() {
+    paused.close();
+    game.pause(false);
+}
+
+function restart() {
+    finished.close();
+    game.reset(round.timed);
+}
+
+function home() {
+    paused.close();
+    finished.close();
+    game.destroy();
+    game = null;
+    play.hidden = true;
+    root.classList.remove("wr-fair");
+    root.classList.add("wr-at-home");
+    if (!round.timed && round.cleared === round.total) round.level++;
+    find("#levels small").textContent = round.level > 1 ? "Continue at level " + round.level : "Clear each stage";
+    menu.hidden = false;
+}
+
+function choose(timed) {
+    menu.hidden = true;
+    root.classList.remove("wr-at-home");
+    play.hidden = false;
+    game = createGame(find(".wr-arena"), render, pause, timed, { level: round.level, player });
+    game.setSound(sound);
+}
+
+find("#levels").addEventListener("click", () => choose(false));
+find("#targets").addEventListener("click", () => choose(true));
+find("#home").addEventListener("click", home);
+find("#restart").addEventListener("click", restart);
+find("#again").addEventListener("click", restart);
+find("#close").addEventListener("click", resume);
+find("#resume").addEventListener("click", resume);
+find("#paused .wr-switch-mode").addEventListener("click", home);
+find("#finished .wr-switch-mode").addEventListener("click", home);
+finished.addEventListener("cancel", event => event.preventDefault());
+paused.addEventListener("cancel", event => {
+    event.preventDefault();
+    resume();
+});
+
+// Handle the dialog shortcut before the game sees the same key and pauses again.
+document.addEventListener("keydown", event => {
+    if (!game || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (paused.open && (key === "p" || key === "escape")) {
+        event.stopPropagation();
+        event.preventDefault();
+        if (!event.repeat) resume();
+    } else if (key === "escape") {
+        event.preventDefault();
+    } else if (key === "m" && !event.repeat) {
+        sound = !sound;
+        game.setSound(sound);
+        store("sound", sound);
+    }
+});

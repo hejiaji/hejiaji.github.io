@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="164" height="160" viewBox="-82 -68 164 160">
+  <defs>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#d3e6fa"/><stop offset=".2" stop-color="#7d92b1"/><stop offset=".5" stop-color="#4c5a75"/><stop offset="1" stop-color="#2c3c5e"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".2" y2="1">
+      <stop stop-color="#ff8273"/><stop offset=".3" stop-color="#ff3b36"/><stop offset=".75" stop-color="#f81826"/><stop offset="1" stop-color="#c70935"/>
+    </linearGradient>
+    <linearGradient id="white" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".75" stop-color="#fff4df"/><stop offset="1" stop-color="#d9d5ea"/>
+    </linearGradient>
+    <linearGradient id="jet" x2="0" y2="1">
+      <stop stop-color="#efffff"/><stop offset=".3" stop-color="#56ffff"/><stop offset="1" stop-color="#4bb5ff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="wing" stroke="#0c1730" stroke-width="4" stroke-linejoin="round">
+      <path d="M46-12L76-20 71 2 57 16H43Z" fill="url(#rim)"/>
+      <path d="M55-8L70-12 68-6 56-3Z" stroke="none" fill="#71ffff"/>
+      <path d="M44 17L63 15 54 29 42 30Z" fill="#384666"/>
+    </g>
+  </defs>
+  <path d="M-16 53L0 91 16 53Z" fill="url(#jet)"/>
+  <path d="M-6 53L0 76 6 53Z" fill="url(#jet)"/>
+  <path d="M-22 38L-16 58H16L22 38Z" fill="#24f6ff" stroke="#12162e" stroke-width="4"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+  <g stroke="#12162e">
+    <circle cy="4" r="54" fill="#26324b" stroke-width="5"/>
+    <circle r="54" fill="url(#rim)" stroke-width="4"/>
+    <circle r="47.5" fill="url(#red)" stroke-width="3"/>
+  </g>
+  <circle r="35.5" fill="url(#white)"/>
+  <circle r="25" fill="url(#red)"/>
+  <circle r="14" fill="url(#white)"/>
+  <circle r="6" fill="#fc2030"/>
+  <path d="M-39-17A43 43 0 0 1 5-43" fill="none" stroke="#ffd4af" stroke-linecap="round" stroke-width="3"/>
+  <path d="M-36-35A50 50 0 0 1 8-50" fill="none" stroke="#fcfcff" stroke-linecap="round" stroke-width="3"/>
+  <path d="M-45 1Q-29 26 24 12L43 11Q35 47 0 46Q-39 44-45 1" fill="#8f103c" opacity=".07"/>
+  <path d="M-15 51H15" stroke="#1c2941" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-12 51H12" stroke="#60ffff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

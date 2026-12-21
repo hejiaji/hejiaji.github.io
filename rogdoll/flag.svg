@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#ffb51b"/><stop offset=".34" stop-color="#fff582"/><stop offset=".62" stop-color="#ffd532"/><stop offset="1" stop-color="#ef7d19"/>
+    </linearGradient>
+    <linearGradient id="cloth">
+      <stop stop-color="#ccd8ef"/><stop offset=".24" stop-color="#fff"/><stop offset=".49" stop-color="#fffaf0"/><stop offset=".72" stop-color="#c3cce1"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="checks">
+      <stop stop-color="#11162b"/><stop offset=".24" stop-color="#364461"/><stop offset=".52" stop-color="#182139"/><stop offset=".72" stop-color="#090e21"/><stop offset="1" stop-color="#2a3653"/>
+    </linearGradient>
+    <path id="banner" d="M43 13Q59 2 73 2C84 2 92 6 101 10S120 18 129 18Q143 18 157 7V94Q143 105 129 105C120 105 110 101 101 97S84 89 73 89Q59 89 43 100Z"/>
+  </defs>
+  <g transform="matrix(1 .1 -.19 1 0 0)" stroke="#12162e" stroke-width="5.5" stroke-linejoin="round">
+    <use xlink:href="#banner" y="3" fill="#12162e"/>
+    <use xlink:href="#banner" fill="url(#cloth)"/>
+    <path fill="url(#checks)" stroke="none" d="
+      M43 13Q59 2 73 2V31Q59 31 43 42Z M101 10C110 14 120 18 129 18V47C120 47 110 43 101 39Z
+      M73 31C84 31 92 35 101 39V68C92 64 84 60 73 60Z M129 47Q143 47 157 36V65Q143 76 129 76Z
+      M43 71Q59 60 73 60V89Q59 89 43 100Z M101 68C110 72 120 76 129 76V105C120 105 110 101 101 97Z"/>
+    <use xlink:href="#banner" fill="none"/>
+    <path d="M50 15Q63 7 76 8M106 18Q118 23 126 23" stroke="#fff" opacity=".6" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <rect x="32" y="13" width="15" height="136" rx="7.5" fill="url(#gold)"/>
+    <circle cx="39.5" cy="12" r="10.5" fill="#ffbf1c"/>
+    <path d="M34 11Q35 7 40 7" stroke="#fffac0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

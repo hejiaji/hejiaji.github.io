@@ -1,0 +1,405 @@
+import { createDoll } from "./physics.js";
+import { drawArena } from "./arena.js";
+import { characters } from "./character.js";
+import { createStage } from "./levels.js";
+
+export const initialRound = { score: 0, seconds: 60, started: false, timed: false, level: 1, cleared: 0, total: 1, hint: "", fair: false };
+const step = 1 / 120;
+const patterns = [
+    [[0.2, 0.44], [0.5, 0.265], [0.8, 0.44]],
+    [[0.18, 0.29], [0.49, 0.48], [0.81, 0.31]],
+    [[0.26, 0.55], [0.38, 0.27], [0.73, 0.39]],
+    [[0.19, 0.37], [0.61, 0.28], [0.79, 0.55]],
+];
+
+export function createGame(canvas, update, onPause, startTimed, { level = 1, player = characters[0] } = {}) {
+    const ctx = canvas.getContext("2d");
+    const g = { height: 800, time: 0, level, player };
+    let frame, lastFrame, elapsed, accumulator, wave, nextWave, lastHit, lastBounce, combo;
+    let input, paused, audio, nextLevel;
+    let sound = true;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function tone(start, end, duration, volume = 0.08, delay = 0) {
+        if (!sound || !audio) return;
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(start, now);
+        osc.frequency.exponentialRampToValueAtTime(end, now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    function enableAudio() {
+        if (!sound || !window.AudioContext) return;
+        if (!audio) audio = new AudioContext();
+        if (audio.state === "suspended") audio.resume();
+    }
+
+    function report() {
+        const { score, seconds, started, timed, level, cleared, total } = g;
+        g.hint = g.stage?.hint() || "";
+        update({ score, seconds, started, timed, level, cleared, total, hint: g.hint, fair: !!g.stage?.fair });
+    }
+
+    function spawn() {
+        g.targets = patterns[wave % patterns.length].map(([u, v], i) => ({
+            u, v, phase: i * 1.8, hit: false,
+        }));
+        moveTargets();
+        nextWave = 0;
+    }
+
+    function moveTargets() {
+        const narrow = g.width < 620;
+        for (const t of g.targets) {
+            const phase = g.time * (1.7 + Math.min(wave, 8) * 0.19) + t.phase;
+            t.radius = Math.min(49, g.width * 0.082);
+            t.x = g.width * (t.u + Math.min(wave * 0.014, 0.055) * Math.sin(phase * 0.7));
+            t.y = g.height * (t.v + (narrow ? 0.04 : 0)) + (reduceMotion && !wave ? 0 : 6 + Math.min(wave, 7) * 4) * Math.cos(phase);
+        }
+    }
+
+    function cast(point) {
+        enableAudio();
+        tone(230, 960, 0.09, 0.06);
+        g.lasso = { point, at: g.time, retractAt: g.time + 0.11 };
+    }
+
+    function openProp(actor) {
+        if (!actor.prop || actor.openedAt !== null) return;
+        actor.openedAt = g.stage.time;
+        tone(420, 65, 0.16, 0.13);
+        if (actor.prop === "ice") {
+            tone(1600, 820, 0.18, 0.1, 0.04);
+            tone(1230, 510, 0.21, 0.06, 0.08);
+        }
+        report();
+    }
+
+    function cancel() {
+        if (input) {
+            if (input.actor && g.lasso) {
+                g.lasso.point = { ...g.lasso.point };
+                g.lasso.retractAt = Math.max(g.time, g.lasso.at + 0.11);
+            }
+            input.doll.release();
+            if (canvas.hasPointerCapture(input.id)) canvas.releasePointerCapture(input.id);
+            input = null;
+        }
+    }
+
+    function enterLevel(level) {
+        g.lasso = null;
+        g.level = level;
+        g.started = false;
+        g.cleared = 0;
+        nextLevel = 0;
+        g.stage = createStage(level, g.width, g.bounds.bottom, g.scale, g.player, reduceMotion);
+        g.total = g.stage.actors.length;
+        report();
+    }
+
+    function placePlayer(player) {
+        cancel();
+        g.player = player;
+        if (g.timed) g.doll = createDoll(g.width / 2, g.bounds.bottom, g.scale, player.pose);
+        else enterLevel(g.level);
+    }
+
+    function resize() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const density = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * density);
+        canvas.height = Math.round(h * density);
+        g.width = g.height * w / h;
+        ctx.setTransform(canvas.width / g.width, 0, 0, canvas.height / g.height, 0, 0);
+        g.scale = Math.min(g.width / 460, 1.16);
+        g.bounds = { left: 0, top: 0, right: g.width, bottom: g.height * 0.79 };
+        cancel();
+        g.lasso = null;
+        if (g.timed) placePlayer(g.player);
+        else {
+            g.stage = createStage(g.level, g.width, g.bounds.bottom, g.scale, g.player, reduceMotion, g.stage);
+            g.total = g.stage.actors.length;
+        }
+        g.bursts = [];
+        moveTargets();
+    }
+
+    function reset(timed = false) {
+        cancel();
+        Object.assign(g, initialRound, { level: g.level || 1, timed, stage: null, shake: 0, targets: [] });
+        nextLevel = 0;
+        elapsed = wave = accumulator = combo = 0;
+        lastHit = lastBounce = -10;
+        paused = false;
+        resize();
+        if (timed) spawn();
+        report();
+    }
+
+    function cleared(actor, position) {
+        if (input?.actor === actor) cancel();
+        g.cleared++;
+        g.bursts.push({ ...position, age: 0, size: g.scale * 0.8 });
+        tone(410, 820, 0.18);
+        if (g.cleared === g.total) {
+            nextLevel = g.time + 1.05;
+            tone(660, 880, 0.18, 0.085, 0.1);
+            tone(880, 1320, 0.35, 0.075, 0.23);
+        }
+        report();
+    }
+
+    function missed(actor) {
+        if (input?.actor === actor) cancel();
+        tone(220, 85, 0.21);
+    }
+
+    function advanceTargets() {
+        const impact = g.doll.step(step, g.bounds);
+        if (impact && impact.speed > 460 * g.scale && g.time - lastBounce > 0.125) {
+            lastBounce = g.time;
+            g.bursts.push({ ...impact, age: 0, size: 0.43 * g.scale });
+            tone(110, 38, 0.16, 0.11);
+        }
+        if (nextWave && g.time >= nextWave) {
+            wave++;
+            spawn();
+        }
+        moveTargets();
+        for (const t of g.targets) {
+            if (t.hit) continue;
+            const hit = Object.values(g.doll.points).some(p =>
+                Math.hypot(p.x - t.x, p.y - t.y) < t.radius + p.radius
+            );
+            if (!hit) continue;
+            t.hit = true;
+            combo = g.time - lastHit < 1.35 ? Math.min(5, combo + 1) : 1;
+            lastHit = g.time;
+            const value = 100 * combo;
+            g.score += value;
+            g.bursts.push({ x: t.x, y: t.y, value, combo, age: 0, size: Math.min(g.scale, 1) });
+            if (!reduceMotion) g.shake = 7;
+            tone(230, 62, 0.13, 0.12);
+            tone(420 + combo * 80, 960 + combo * 100, 0.2, 0.095, 0.04);
+            if (g.targets.every(item => item.hit)) nextWave = g.time + 0.55;
+            report();
+        }
+    }
+
+    function advance() {
+        if (g.timed) {
+            if (g.started && g.seconds) advanceTargets();
+            else moveTargets();
+        } else if (nextLevel && g.time >= nextLevel) {
+            enterLevel(g.level + 1);
+        } else {
+            g.stage.advance(step, cleared, missed);
+            if (g.hint !== g.stage.hint()) report();
+        }
+        g.shake *= 0.88;
+        for (const burst of g.bursts) burst.age += step;
+        g.bursts = g.bursts.filter(b => b.age < (b.value ? 0.85 : 0.45));
+    }
+
+    function tick(now) {
+        frame = requestAnimationFrame(tick);
+        const delta = lastFrame ? (now - lastFrame) / 1000 : 0;
+        lastFrame = now;
+        if (paused || !g.seconds) return;
+        if (g.started && g.timed) {
+            elapsed += delta;
+            const remaining = Math.max(0, Math.ceil(initialRound.seconds - elapsed));
+            if (remaining !== g.seconds) {
+                g.seconds = remaining;
+                if (remaining <= 5) tone(remaining ? 620 : 420, remaining ? 620 : 85, remaining ? 0.08 : 0.72);
+                if (!remaining) cancel();
+                report();
+            }
+        }
+        // Keep contacts stable on slow frames without extending the round timer.
+        accumulator += Math.min(delta, 0.08);
+        while (accumulator >= step) {
+            accumulator -= step;
+            g.time += step;
+            advance();
+        }
+        drawArena(ctx, g);
+    }
+
+    function start() {
+        enableAudio();
+        if (!g.started) {
+            g.started = true;
+            lastFrame = performance.now();
+            report();
+        }
+        tone(140, 850, 0.13, 0.06);
+    }
+
+    function position(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (event.clientX - rect.left) * g.width / rect.width,
+            y: (event.clientY - rect.top) * g.height / rect.height,
+            time: event.timeStamp,
+        };
+    }
+
+    function blocked(actor, pos) {
+        if (!actor || actor.openedAt !== null) return false;
+        if (actor.prop === "saucer" && actor.ready) return false;
+        if (!["ice", "safe", "saucer"].includes(actor.prop)) return false;
+        cast(pos || actor.doll.points.neck);
+        const onLock = !pos || Math.hypot(pos.x - actor.x, pos.y - actor.y + 78 * g.scale) <= 35 * g.scale;
+        if (actor.prop === "ice" || (actor.prop === "safe" && onLock)) openProp(actor);
+        else tone(170, 65, 0.14);
+        return true;
+    }
+
+    function down(event) {
+        if (input || paused || !g.seconds || nextLevel || event.button !== 0) return;
+        const pos = position(event);
+        const actor = g.stage?.nearest(pos.x, pos.y);
+        if (!g.timed && !actor) {
+            cast(pos);
+            return;
+        }
+        if (blocked(actor, pos)) return;
+        const doll = actor ? actor.doll : g.doll;
+        canvas.setPointerCapture(event.pointerId);
+        input = { id: event.pointerId, trail: [pos], actor, doll };
+        if (actor?.prop === "wall" && actor.openedAt === null) {
+            input.wall = true;
+            cast(pos);
+            g.lasso.retractAt = Infinity;
+            return;
+        }
+        const grip = doll.grab(pos.x, pos.y);
+        if (g.timed) start();
+        else {
+            cast(grip);
+            g.lasso.retractAt = Infinity;
+        }
+    }
+
+    function move(event) {
+        if (!input || input.id !== event.pointerId) return;
+        const pos = position(event);
+        const { actor, doll, trail } = input;
+        if (input.wall) {
+            g.lasso.point = pos;
+            const dx = Math.abs(pos.x - trail[0].x);
+            if (dx >= 72 * g.scale && dx > Math.abs(pos.y - trail[0].y)) openProp(actor);
+            return;
+        }
+        // A tap on a character should leave it standing on its pad.
+        if (actor && !input.pulled) {
+            const origin = trail[0];
+            if (Math.hypot(pos.x - origin.x, pos.y - origin.y) < 28 * g.scale) return;
+            input.pulled = true;
+            openProp(actor);
+            start();
+            actor.moving = true;
+        }
+        doll.pull(pos.x, pos.y);
+        trail.push(pos);
+        while (trail.length > 2 && pos.time - trail[0].time > 100) trail.shift();
+    }
+
+    function up(event) {
+        if (!input || input.id !== event.pointerId) return;
+        move(event);
+        const { doll } = input;
+        if (input.actor && !input.pulled) return cancel();
+        const first = input.trail[0], end = input.trail[input.trail.length - 1];
+        const dt = Math.max(0.025, (end.time - first.time) / 1000);
+        let vx = (end.x - first.x) / dt, vy = (end.y - first.y) / dt;
+        // A quick tap beyond the character is a short whip stroke towards that point.
+        if (Math.hypot(vx, vy) < 70 && dt < 0.16) {
+            vx = (end.x - doll.held.x) * 6;
+            vy = (end.y - doll.held.y) * 6;
+        }
+        if (Math.hypot(vx, vy) > 70) {
+            doll.release(vx, vy);
+            tone(650, 90, 0.12);
+        }
+        cancel();
+    }
+
+    function keys(event) {
+        if (paused || !g.seconds || nextLevel || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "Escape" || event.key.toLowerCase() === "p") {
+            onPause();
+            return;
+        }
+        const velocities = { ArrowLeft: [-1250, -950], ArrowRight: [1250, -950], ArrowUp: [0, -1370], ArrowDown: [0, 1250] };
+        if (!velocities[event.key] || input) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        const [vx, vy] = velocities[event.key];
+        const actor = g.stage?.actors.find(a => !a.cleared && !a.moving && g.stage.time >= a.retryAt);
+        if (!g.timed && !actor) return;
+        if (blocked(actor)) return;
+        if (actor) {
+            cast(actor.doll.points.neck);
+            if (actor.prop === "wall" && actor.openedAt === null) {
+                if (vx) openProp(actor);
+                return;
+            }
+            openProp(actor);
+            actor.moving = true;
+        }
+        start();
+        const doll = actor ? actor.doll : g.doll;
+        const { x, y } = doll.points.neck;
+        doll.grab(x, y);
+        const goal = g.stage?.goal();
+        const direction = { ArrowDown: "floor", ArrowLeft: "left", ArrowRight: "right" };
+        // Aim at the gate's current position. It may move before the doll arrives.
+        if (goal && direction[event.key] === goal.side) doll.pull(goal.x, goal.y);
+        else doll.release(vx * g.scale, vy);
+    }
+
+    function visibility() {
+        if (document.hidden && g.started && g.seconds && !paused) onPause();
+    }
+    const handlers = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, lostpointercapture: cancel };
+    Object.entries(handlers).forEach(([name, fn]) => canvas.addEventListener(name, fn));
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    window.addEventListener("keydown", keys);
+    document.addEventListener("visibilitychange", visibility);
+    reset(startTimed);
+    frame = requestAnimationFrame(tick);
+
+    return {
+        reset,
+        placePlayer,
+        pause(value) {
+            paused = value;
+            lastFrame = 0;
+            if (value) cancel();
+        },
+        setSound(value) {
+            sound = value;
+            if (value && audio) tone(540, 880, 0.15);
+        },
+        destroy() {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            cancel();
+            Object.entries(handlers).forEach(([name, fn]) => canvas.removeEventListener(name, fn));
+            window.removeEventListener("keydown", keys);
+            document.removeEventListener("visibilitychange", visibility);
+            if (audio) audio.close();
+        },
+    };
+}
