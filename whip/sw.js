@@ -1,10 +1,12 @@
 // Bump the version on each release, and list any new game files below.
-const version = "1";
+const version = "3";
 const prefix = "whip-ns-";
 const cacheName = prefix + version;
 const scope = self.registration.scope;
 const files = new Set([
     "./", "whip.css", "manifest.webmanifest", "offline.js", "app.js",
+    "hub.css", "hub.js", "progress.js", "outfits.js", "obstacles.js", "target-art.js",
+    "worlds/frozen.svg", "worlds/volcano.svg", "worlds/space.svg", "worlds/castle.svg",
     "game.js", "arena.js", "character.js", "physics.js", "levels.js", "targets.js",
     "fairground.js", "goals.js", "lasso.js", "platform.js", "props.js",
     "LilitaOne-Regular.ttf", "players.png", "rooftop.jpg", "fair.jpg",

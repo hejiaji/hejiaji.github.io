@@ -23,10 +23,6 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
-.wr-game.wr-fair {
-    background-image: url("./fair.jpg");
-    background-position: 17% center;
-}
 .wr-game * { box-sizing: border-box; }
 .wr-game button {
     font: inherit;

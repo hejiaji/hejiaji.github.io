@@ -1,23 +1,8 @@
-import { createGame, initialRound } from "./game.js";
+import { createGame, initialRound, timeBonus } from "./game.js";
 import { characters } from "./character.js";
-
-const key = "toolbox.whipRush.";
-
-function read(name, fallback) {
-    try {
-        return JSON.parse(localStorage.getItem(key + name)) ?? fallback;
-    } catch {
-        return fallback;
-    }
-}
-
-function store(name, value) {
-    try {
-        localStorage.setItem(key + name, JSON.stringify(value));
-    } catch {
-        // Private browsing can disable storage. The current session is still playable.
-    }
-}
+import { createHub, stars } from "./hub.js";
+import { loadRecords, starsFor, read, store } from "./progress.js";
+import { available, outfits } from "./outfits.js";
 
 const find = selector => document.querySelector(selector);
 const paused = find("#paused");
@@ -30,15 +15,22 @@ const root = find(".wr-game");
 let game;
 let player = characters[0];
 let round = initialRound;
-const savedLevel = read("level", 1);
-let resumeLevel = Number.isSafeInteger(savedLevel) && savedLevel > 0 ? savedLevel : 1;
-let best = Number(read("best", 0)) || 0;
+const victory = find("#victory");
+const records = loadRecords();
+const hub = createHub(records, level => choose(false, level));
 let sound = read("sound", true);
+let unlocked = 0;
 
-function updateLevelLabel() {
-    find("#levels small").textContent = resumeLevel > 1 ? "Continue at level " + resumeLevel : "Clear each stage";
+function outfitCount() {
+    return outfits.filter(k => available(k, records)).length;
 }
-updateLevelLabel();
+
+function newOutfit() {
+    const count = outfitCount();
+    return count > unlocked ? outfits[count - 1].name + " unlocked!" : "";
+}
+
+find("#bonus-hint").textContent = `+${timeBonus.seconds}s per ${timeBonus.points} points`;
 
 for (const character of characters) {
     const button = find("#portrait").content.firstElementChild.cloneNode(true);
@@ -55,10 +47,11 @@ for (const character of characters) {
 }
 
 function render(next) {
+    const previous = round;
     round = next;
     const { timed, started, seconds, score, level, cleared, total, hint } = round;
     const complete = !timed && cleared === total;
-    root.classList.toggle("wr-fair", !!round.fair);
+    root.dataset.world = round.world;
     find(".wr-scoreboard").hidden = !timed;
     find(".wr-level").hidden = timed;
     find(".wr-clear").hidden = !complete;
@@ -69,10 +62,17 @@ function render(next) {
 
     if (!timed) {
         // Save before the clear animation, even if the player closes the app immediately.
-        if (complete && level >= resumeLevel) {
-            resumeLevel = level + 1;
-            store("level", resumeLevel);
-            updateLevelLabel();
+        if (complete && !previous.levelScore) {
+            records.finishLevel(level, round.levelScore);
+            find("#clear-stars").textContent = stars(starsFor(round.levelScore));
+            find("#clear-title").textContent = newOutfit() || "Level clear!";
+            find("#clear-result").textContent = round.levelScore.toLocaleString() + " points";
+            unlocked = outfitCount();
+        }
+        if (round.won && !victory.open) {
+            find("#victory-stars").textContent = "★ " + records.stars + " / 144";
+            find("#victory-score").textContent = records.score.toLocaleString() + " points";
+            victory.showModal();
         }
         find("#level-number").textContent = "Level " + level;
         find("#level-hint").textContent = hint || "";
@@ -86,34 +86,39 @@ function render(next) {
         return;
     }
 
-    if (seconds === 0 && score > best) {
-        best = score;
-        store("best", best);
-    }
+    records.recordTargets(round);
+    const { best } = records.targets;
+    const boosts = [round.shield && "Shield", round.doubleSeconds && "2× " + round.doubleSeconds + "s"].filter(Boolean);
+    find("#boosts").hidden = !boosts.length;
+    find("#boosts").textContent = boosts.join(" · ");
     find(".wr-clock").classList.toggle("wr-urgent", seconds <= 10);
-    find(".wr-clock span").textContent = seconds === 60 ? "1:00" : "0:" + String(seconds).padStart(2, "0");
+    find(".wr-clock span").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
     find(".wr-score strong").textContent = score;
     find(".wr-best span").textContent = best;
     const wave = find(".wr-wave");
     const left = total - cleared;
     wave.classList.toggle("wr-boss", round.boss);
-    const bossLabel = left ? "Boss · " + left + (left === 1 ? " hit left" : " hits left") : "Boss defeated!";
-    const status = round.boss ? bossLabel : "Wave " + round.wave + (left ? " · " + left + " left" : " clear!");
+    const title = "Wave " + round.wave + " · " + round.title;
+    const status = title + (left ? " · " + left + (round.boss ? (left === 1 ? " hit" : " hits") : " left") : " clear!");
     if (wave.textContent !== status) wave.textContent = status;
     if (seconds === 0 && !finished.open) {
         find(".wr-result").textContent = score;
         find("#wave-result").textContent = "Wave " + round.wave + " · " + round.bosses + (round.bosses === 1 ? " boss defeated" : " bosses defeated");
+        find("#bonus-result").hidden = !round.bonusSeconds;
+        find("#bonus-result").textContent = `Bonus time · +${round.bonusSeconds}s`;
         find("#best-score").textContent = best;
+        find("#new-kit").hidden = !newOutfit();
+        find("#new-kit").textContent = newOutfit();
         finished.showModal();
     }
 }
 
 function pause() {
-    if (paused.open || finished.open) return;
+    if (paused.open || finished.open || victory.open) return;
     game.pause(true);
     find("#instructions").textContent = round.timed
-        ? "Reds score 100 and stars score 300. Chain hits for up to 5× points. Mines are safe for one second. After that, only your head or torso can set them off, costing 200 points and your combo. Every third wave, boss hits score 100 and the final hit scores 1,000."
-        : "Follow the level hint. A miss returns that character to the platform.";
+        ? `Earn ${timeBonus.seconds}s per ${timeBonus.points} points and 5s per clock, up to ${timeBonus.limit}s extra. Chain hits for up to 5× points. Crowns double points for 10s. Lightning clears nearby targets. Hit ice twice. A shield blocks one bomb. A boss arrives every third wave.`
+        : "Follow the hint. Each miss costs one star, down to one. Finish quickly for bonus points.";
     paused.showModal();
 }
 
@@ -124,29 +129,38 @@ function resume() {
 
 function restart() {
     finished.close();
+    unlocked = outfitCount();
     game.reset(round.timed);
 }
 
 function home() {
     paused.close();
     finished.close();
+    victory.close();
     game.destroy();
     game = null;
     play.hidden = true;
-    root.classList.remove("wr-fair");
+    delete root.dataset.world;
+    hub.refresh();
     root.classList.add("wr-at-home");
     menu.hidden = false;
 }
 
-function choose(timed) {
+function choose(timed, level = records.next) {
+    unlocked = outfitCount();
     menu.hidden = true;
     root.classList.remove("wr-at-home");
     play.hidden = false;
-    game = createGame(find(".wr-arena"), render, pause, timed, { level: resumeLevel, player });
+    game = createGame(find(".wr-arena"), render, pause, timed, { level, player });
     game.setSound(sound);
 }
 
-find("#levels").addEventListener("click", () => choose(false));
+find("#victory .wr-action").addEventListener("click", () => {
+    home();
+    hub.map();
+});
+find("#victory .wr-switch-mode").addEventListener("click", home);
+victory.addEventListener("cancel", event => event.preventDefault());
 find("#targets").addEventListener("click", () => choose(true));
 find("#home").addEventListener("click", home);
 find("#restart").addEventListener("click", restart);

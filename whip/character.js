@@ -1,3 +1,5 @@
+import { kitSheet } from "./outfits.js";
+
 const playersUrl = new URL("./players.png", import.meta.url).href;
 
 const sheet = new Image();
@@ -61,8 +63,37 @@ export const characters = [
     ]),
 ];
 
-// Cache the nine moving parts of each character when the sheet loads.
-sheet.onload = () => {
+let outfit = 0;
+
+export function previewOutfit(canvas, index) {
+    if (!sheet.naturalWidth) {
+        sheet.addEventListener("load", () => previewOutfit(canvas, index), { once: true });
+        return;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(kitSheet(sheet, index), 136, 0, 1274, 1024, 0, 0, canvas.width, canvas.height);
+}
+
+// Cache just the equipped outfit's joint sprites, even on small devices.
+export function wear(index) {
+    outfit = index;
+    if (!sheet.naturalWidth) return;
+    const source = kitSheet(sheet, outfit);
+    for (const [i, slot] of document.querySelectorAll(".wr-cast i").entries()) {
+        if (!outfit) {
+            slot.replaceChildren();
+            slot.style.backgroundImage = "";
+            continue;
+        }
+        const width = i ? 672 : 614;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = 1024;
+        canvas.getContext("2d").drawImage(source, i ? -743 : -124, 0);
+        slot.replaceChildren(canvas);
+        slot.style.backgroundImage = "none";
+    }
     for (const { layers } of characters) {
         for (const layer of layers) {
             const canvas = document.createElement("canvas");
@@ -73,11 +104,12 @@ sheet.onload = () => {
             const ctx = canvas.getContext("2d");
             ctx.translate(canvas.width / 2 - layer.x, layer.pivotY - layer.y);
             ctx.clip(new Path2D(layer.path));
-            ctx.drawImage(sheet, 0, 0);
+            ctx.drawImage(source, 0, 0);
             layer.sprite = canvas;
         }
     }
-};
+}
+sheet.onload = () => wear(outfit);
 sheet.src = playersUrl;
 
 export function drawCharacter(ctx, character, points, scale) {

@@ -5,6 +5,7 @@ import { drawLasso } from "./lasso.js";
 import { drawProp } from "./props.js";
 import { drawGoal } from "./goals.js";
 import { drawBooth } from "./fairground.js";
+import { drawSpecialTarget, drawWaveEffects, targetLabel } from "./target-art.js";
 
 function image(src) {
     const img = new Image();
@@ -96,7 +97,7 @@ function drawTarget(ctx, t, game) {
         ctx.stroke();
         ctx.globalAlpha = game.reduceMotion ? .5 : .6 + .35 * Math.cos(remaining * tau * 2);
     } else if (time < t.readyAt) ctx.globalAlpha = .65;
-    if (sprite.naturalWidth) {
+    if (!drawSpecialTarget(ctx, t, game) && sprite?.naturalWidth) {
         const s = t.radius / (boss ? 68 : 54);
         if (boss) ctx.drawImage(sprite, -100 * s, -100 * s, 200 * s, 200 * s);
         else ctx.drawImage(sprite, -82 * s, -68 * s, 164 * s, 160 * s);
@@ -104,7 +105,7 @@ function drawTarget(ctx, t, game) {
     ctx.restore();
 
     const fontSize = Math.max(19, 23 * scale);
-    const label = warning ? "SAFE" : t.value > 0 ? "+" + t.value : String(t.value);
+    const label = warning ? "SAFE" : targetLabel(t, game);
     ctx.translate(0, t.radius * (mine ? 1.58 : 1.16) + fontSize * .56);
     ctx.font = fontSize + 'px "Whip NS", sans-serif';
     ctx.textAlign = "center";
@@ -114,13 +115,13 @@ function drawTarget(ctx, t, game) {
     ctx.fillStyle = mine && !warning ? "#ff887d" : t.kind === "red" ? "white" : "#ffe150";
     ctx.strokeText(label, 0, fontSize * .33);
     ctx.fillText(label, 0, fontSize * .33);
-    if (boss) {
+    if (boss || t.kind === "frozen") {
         const width = 1.9 * t.radius;
-        const segment = width / game.total;
+        const segment = width / t.maxHp;
         ctx.translate(-width / 2, fontSize * .75);
         ctx.fillStyle = "#101831";
         ctx.fillRect(-3, -3, width + 6, 16);
-        for (let i = 0; i < game.total; i++) {
+        for (let i = 0; i < t.maxHp; i++) {
             ctx.fillStyle = i < t.hp ? "#ff476e" : "#434262";
             ctx.fillRect(i * segment + 1, 0, segment - 2, 10);
             ctx.fillStyle = "#ffffff66";
@@ -244,6 +245,26 @@ function particles(ctx, burst) {
     const { age, x, y, value, combo, size, mine } = burst;
     const progress = Math.min(1, age / 0.45);
     ctx.save();
+    if (burst.arc) {
+        const dx = burst.arc.x - x, dy = burst.arc.y - y;
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(dy, dx));
+        const length = Math.hypot(dx, dy);
+        ctx.globalAlpha = 1 - progress;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let i = 1; i < 9; i++) ctx.lineTo(length * i / 9, i % 2 ? 12 : -10);
+        ctx.lineTo(length, 0);
+        ctx.lineWidth = 11;
+        ctx.strokeStyle = "#338cff";
+        ctx.stroke();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#baffff";
+        ctx.stroke();
+        ctx.restore();
+        return;
+    }
     ctx.translate(x, y);
     ctx.scale(size, size);
     if (mine || burst.revive) {
@@ -281,7 +302,11 @@ function particles(ctx, burst) {
         ctx.lineWidth = 7;
         ctx.strokeStyle = "#121831";
         ctx.fillStyle = "#ffe250";
-        const label = "+" + value;
+        const label = burst.effect || (value ? "+" + value : "+" + burst.bonus + "s");
+        if (!value) {
+            ctx.font = '30px "Whip NS", sans-serif';
+            ctx.fillStyle = "#71ffcd";
+        }
         ctx.strokeText(label, 0, 0);
         ctx.fillText(label, 0, 0);
         if (combo > 1) {
@@ -290,6 +315,14 @@ function particles(ctx, burst) {
             const caption = "×" + combo + " COMBO";
             ctx.strokeText(caption, 0, 26);
             ctx.fillText(caption, 0, 26);
+        }
+        if (burst.bonus && value) {
+            const extra = "+" + burst.bonus + "s";
+            const y = combo > 1 ? 61 : 36;
+            ctx.font = '34px "Whip NS", sans-serif';
+            ctx.fillStyle = "#71ffcd";
+            ctx.strokeText(extra, 0, y);
+            ctx.fillText(extra, 0, y);
         }
     }
     ctx.restore();
@@ -321,10 +354,10 @@ function drawExit(ctx, x, y, rotation, scale, time) {
 function drawStage(ctx, game) {
     const { stage, scale, width, bounds, time } = game;
     const ground = bounds.bottom;
-    const held = stage.actors.find(a => a.doll.held)?.doll.held;
     const goal = stage.goal();
+    stage.draw?.(ctx);
     if (goal) drawGoal(ctx, goal, time, scale);
-    else if (held || (!game.started && game.level === 1)) {
+    else if (game.level === 1) {
         drawExit(ctx, 19 * scale, ground * 0.65, Math.PI, scale, time);
         drawExit(ctx, width - 19 * scale, ground * 0.65, 0, scale, time);
         drawExit(ctx, width / 2, ground - 8 * scale, Math.PI / 2, scale, time);
@@ -332,7 +365,7 @@ function drawStage(ctx, game) {
     for (const actor of stage.actors) {
         const active = !actor.moving && !actor.cleared;
         if (active) shadow(ctx, actor.x, ground, 94 * scale, 13 * scale, 0.36);
-        drawPlatform(ctx, actor.x, actor.y, (actor.prop ? 184 : 154) * scale, time, active);
+        if (!actor.collapsed) drawPlatform(ctx, actor.x, actor.y, (actor.prop ? 184 : 154) * scale, time, active);
     }
     for (const actor of stage.actors) {
         const { hip } = actor.doll.points;
@@ -363,6 +396,7 @@ function drawStage(ctx, game) {
         else drawBooth(ctx, a.prop, a.x, a.y, scale, age, time, a.ready);
     }
 
+    stage.drawFront?.(ctx);
     const cast = game.lasso;
     const extension = cast ? Math.min(1, (time - cast.at) / 0.085, 1 - (time - cast.retractAt) / 0.18) : 0;
     drawLasso(ctx, width, game.height, extension > 0 ? cast.point : null, Math.max(0, extension), time, scale, goal?.side === "floor");
@@ -374,6 +408,7 @@ export function drawArena(ctx, game) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.translate(shake * Math.cos(time * 120), shake * Math.sin(time * 157));
+    if (!game.stage && targets.length) drawWaveEffects(ctx, game);
     for (const t of targets) if (!t.hit) drawTarget(ctx, t, game);
     if (game.stage) drawStage(ctx, game);
     else {
@@ -384,6 +419,16 @@ export function drawArena(ctx, game) {
             ctx.globalAlpha = opacity;
             const altitude = Math.max(0, ground - hip.y + hip.dy);
             shadow(ctx, hip.x, ground + scale, 120 * scale, 18 * scale, 0.83 / (1 + altitude / 185));
+            if (game.shield) {
+                const { neck } = doll.points;
+                ctx.beginPath();
+                ctx.arc((neck.x + hip.x) / 2, (neck.y + hip.y) / 2, 131 * scale, 0, tau);
+                ctx.fillStyle = "#5bffe326";
+                ctx.strokeStyle = "#7effee";
+                ctx.lineWidth = 4 * scale;
+                ctx.fill();
+                ctx.stroke();
+            }
             drawCharacter(ctx, game.player, doll.points, scale);
             ctx.restore();
         }
