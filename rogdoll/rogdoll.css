@@ -228,6 +228,19 @@
     white-space: nowrap;
     font-size: clamp(21px, 3.1vmin, 32px);
 }
+.wr-wave {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    padding: 0.2em 0.8em 0.25em;
+    background: var(--ink);
+    border-radius: 0 0 0.7em 0.7em;
+    font-size: 0.82em;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.wr-wave.wr-boss { color: var(--gold); background: #441d80; }
 .wr-clock, .wr-best, .wr-score {
     display: flex;
     align-items: center;
@@ -423,10 +436,14 @@
     .wr-dialog h2 { margin-bottom: 0.25em; }
     .wr-dialog .wr-action { margin-top: 0.9em; }
 }
+@media (max-height: 550px) and (max-aspect-ratio: 3/4) {
+    .wr-scoreboard { top: calc(var(--button) + 1vh); font-size: 14px; }
+}
 @media (max-height: 500px) and (min-aspect-ratio: 6/5) {
     .wr-game { --edge: 12px; --button: 36px; }
     .wr-logo { width: 20vw; margin-top: 0; }
-    .wr-scoreboard { font-size: clamp(14px, 2.6vw, 18px); top: 0; }
+    .wr-scoreboard { font-size: clamp(12px, min(2.35vw, 4.4dvh), 18px); top: 0; left: 52%; }
+    .wr-wave { position: static; transform: none; margin-right: 0.4em; border-radius: 0.6em; }
     .wr-hint { bottom: 10px; font-size: clamp(13px, 2.2vw, 17px); }
     .wr-controls { gap: 5px; }
     .wr-dialog { padding: 18px; }

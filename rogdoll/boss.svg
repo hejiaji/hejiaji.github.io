@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200" viewBox="-100 -100 200 200">
+  <defs>
+    <linearGradient id="armor" x2=".2" y2="1">
+      <stop stop-color="#e6bcff"/><stop offset=".24" stop-color="#aa6dff"/>
+      <stop offset=".55" stop-color="#7940e6"/><stop offset="1" stop-color="#452090"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".25" y2="1">
+      <stop stop-color="#fff8a8"/><stop offset=".35" stop-color="#ffe031"/>
+      <stop offset=".67" stop-color="#ff9210"/><stop offset=".84" stop-color="#ffe959"/><stop offset="1" stop-color="#f27b12"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".12" y2="1">
+      <stop stop-color="#edffff"/><stop offset=".34" stop-color="#afcaf2"/>
+      <stop offset=".55" stop-color="#50628d"/><stop offset="1" stop-color="#24304f"/>
+    </linearGradient>
+    <linearGradient id="jet" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#39ffff"/><stop offset="1" stop-color="#38baff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="visor" x2="0" y2="1">
+      <stop stop-color="#303265"/><stop offset=".55" stop-color="#090e25"/><stop offset="1" stop-color="#441e53"/>
+    </linearGradient>
+    <linearGradient id="eye" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#fff576"/><stop offset="1" stop-color="#ff773d"/>
+    </linearGradient>
+    <radialGradient id="core" cx=".37" cy=".28" r=".74">
+      <stop stop-color="#ffae55"/><stop offset=".48" stop-color="#ff3639"/><stop offset="1" stop-color="#bd0647"/>
+    </radialGradient>
+    <path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11Z" fill="#fff"/>
+    <g id="pod" stroke="#10162e" stroke-width="4" stroke-linejoin="round">
+      <path d="M54 24L74 78 82 22Z" fill="url(#jet)" stroke="none"/>
+      <path d="M61 27L72 58 74 27Z" fill="#deffff" stroke="none"/>
+      <path d="M45-20L76-38 92-48 87-16 73 7 42 11Z" fill="url(#armor)"/>
+      <path d="M59-21L88-41 85-30 62-15Z" fill="#e2afff" stroke="none"/>
+      <path d="M57-10L84-24 79-15 62-6Z" fill="#68fcff" stroke="none"/>
+      <path d="M51 6L83 2 84 23 80 33 57 36 52 27Z" fill="url(#steel)"/>
+      <path d="M56 28L82 24 80 33 57 36Z" fill="#3df6ff" stroke-width="3"/>
+      <path d="M45-13L73-16 85-8 90 12 79 19 50 22Z" fill="url(#armor)"/>
+      <path d="M56-10L71-13 81-6 63-4Z" fill="#f1cdff" stroke="none"/>
+      <path d="M67-1L78-3 82 8 71 11Z" fill="#ffbf23" stroke-width="3"/>
+    </g>
+    <g id="cheek" stroke-linejoin="round">
+      <path d="M30 2L65-9 60 26 48 44 20 50Z" fill="url(#armor)" stroke="#10162e" stroke-width="4.5"/>
+      <path d="M35 7L59-2 56 8 38 15Z" fill="#d7a7ff"/>
+      <path d="M39 22L54 14 51 22 39 29ZM39 33L48 28 44 36 37 40Z" fill="#1e1a48"/>
+    </g>
+    <g id="glare" stroke-linejoin="round">
+      <path d="M6-17L41-32Q41-7 12-12Z" fill="#ff3e50" stroke="#ff205e" stroke-width="7" stroke-opacity=".42"/>
+      <path d="M6-17L41-32Q39-9 12-12Z" fill="url(#eye)" stroke="#ff4e44" stroke-width="2.5"/>
+      <path d="M13-18L36-28 34-23 18-16Z" fill="#fff"/>
+    </g>
+  </defs>
+  <path d="M-18 58L0 96 18 58Z" fill="url(#jet)"/>
+  <path d="M-8 60L0 81 8 60Z" fill="#efffff"/>
+  <use xlink:href="#pod"/><use xlink:href="#pod" transform="scale(-1 1)"/>
+  <g stroke="#10162e" stroke-width="5" stroke-linejoin="round">
+    <path d="M-57-20L-49 33-23 53-17 63H17L23 53 49 33 57-20Z" fill="#283356"/>
+    <path d="M-23 50H23L16 63H-16Z" fill="#41fcff" stroke-width="4"/>
+    <path d="M-62-19L-56-42-36-57Q0-67 36-57L56-42 62-19 54 7 30 20H-30L-54 7Z" fill="url(#armor)"/>
+    <path d="M-49-29L-39-40-14-37 0-33 14-37 39-40 49-29 45-10 32-2H-32L-45-10Z" fill="url(#visor)" stroke-width="4"/>
+  </g>
+  <path d="M-55-35L-39-51-20-53-31-46-42-44ZM55-35L39-51 20-53 31-46 42-44Z" fill="#e8cfff"/>
+  <path d="M-49-8L-29 2 0-2 29 2 49-8 41 10H-41Z" fill="#523494"/>
+  <use xlink:href="#glare"/><use xlink:href="#glare" transform="scale(-1 1)"/>
+  <use xlink:href="#cheek"/><use xlink:href="#cheek" transform="scale(-1 1)"/>
+  <g transform="translate(0 25)">
+    <circle cy="2" r="35" fill="#151936" stroke="#10162e" stroke-width="4"/>
+    <circle r="34" fill="url(#steel)" stroke="#10162e" stroke-width="4"/>
+    <circle r="28" fill="url(#core)" stroke="#420f35" stroke-width="3"/>
+    <circle r="20.5" fill="#fffce5"/>
+    <circle r="13.5" fill="url(#core)"/>
+    <circle r="6.5" fill="#fffcd2"/>
+    <circle r="3" fill="white"/>
+    <path d="M-23-10A25 25 0 0 1 4-25" fill="none" stroke="#ffcd99" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M-24 19L-17 25M17 25L24 19" stroke="#5affff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g stroke="#10162e" stroke-linejoin="round">
+    <path d="M-28-50L-37-82-15-68 0-92 15-68 37-82 28-50Q0-42-28-50Z" fill="url(#gold)" stroke-width="5"/>
+    <path d="M-27-57Q0-62 27-57L28-49Q0-42-28-49Z" fill="url(#gold)" stroke-width="3"/>
+    <path d="M0-75L9-65 0-55-9-65Z" fill="#fc2a69" stroke-width="3"/>
+  </g>
+  <path d="M-31-76L-26-62-21-63ZM-2-86L-11-70-5-75ZM-5-65L0-71V-65Z" fill="#fff7c5"/>
+  <use xlink:href="#spark" x="-29" y="-77"/>
+  <use xlink:href="#spark" transform="translate(24 -53) scale(.64)"/>
+  <use xlink:href="#spark" transform="translate(-26 8) scale(.72)"/>
+</svg>

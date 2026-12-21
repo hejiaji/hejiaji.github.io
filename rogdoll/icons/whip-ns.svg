@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sky" cx=".48" cy=".37" r=".76">
+      <stop stop-color="#18eaff"/><stop offset=".35" stop-color="#1092ff"/>
+      <stop offset=".7" stop-color="#3436ba"/><stop offset="1" stop-color="#100c49"/>
+    </radialGradient>
+    <linearGradient id="frost" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#fff"/>
+      <stop offset="1" stop-color="#aadfff"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff990"/><stop offset=".22" stop-color="#ffed44"/>
+      <stop offset=".53" stop-color="#ffd323"/><stop offset="1" stop-color="#ff9415"/>
+    </linearGradient>
+    <linearGradient id="whip" x2="1" y2=".3">
+      <stop stop-color="#258dff"/><stop offset=".25" stop-color="#3afaff"/><stop offset="1" stop-color="#c5ffff"/>
+    </linearGradient>
+    <path id="twinkle" d="M0-22 5-5 19 0 5 5 0 22-5 5-19 0-5-5Z"/>
+    <path id="lash" d="M74 247C-35 316 -5 518 291 462 433 438 513 356 460 283"/>
+    <!-- Outlined lettering keeps the small exported icons independent of installed fonts. -->
+    <path id="word" fill-rule="evenodd" d="
+      M80 113Q78 106 86 106H108Q114 106 115 112L123 165 134 119Q135 114 141 114H152Q158 114 159 119L169 165 177 112Q178 106 184 106H203Q210 106 208 113L187 201Q186 207 180 207H161Q155 207 153 201L145 165 136 201Q135 207 129 207H109Q103 207 102 201Z
+      M215 112Q215 106 221 106H241Q247 106 247 112V142H268V112Q268 106 274 106H294Q300 106 300 112V201Q300 207 294 207H274Q268 207 268 201V169H247V201Q247 207 241 207H221Q215 207 215 201Z
+      M309 112Q309 106 315 106H335Q341 106 341 112V201Q341 207 335 207H315Q309 207 309 201Z
+      M350 112Q350 106 356 106H390Q435 106 435 143Q435 181 395 181H382V201Q382 207 376 207H356Q350 207 350 201Z M382 131V156H389Q403 156 403 143Q403 131 389 131Z"/>
+    <path id="initials" d="
+      M101 233Q101 223 111 223H143Q150 223 154 230L201 308 198 233Q198 223 208 223H239Q249 223 249 233V375Q249 385 239 385H207Q199 385 195 378L148 301 151 375Q151 385 141 385H111Q101 385 101 375Z
+      M398 237Q405 242 401 250L388 274Q385 281 376 277Q355 265 333 265Q318 265 318 272C318 289 409 278 409 333Q409 389 335 389Q298 389 266 370Q259 365 264 356L278 333Q282 326 290 331Q315 345 338 345Q354 345 354 337C354 320 265 332 265 275Q265 219 336 219Q371 219 398 237Z"/>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#1e2585" stop-opacity="0"/><stop offset=".76" stop-color="#171961"/><stop offset="1" stop-color="#0e1043"/>
+    </linearGradient>
+    <image id="cast" xlink:href="../players.png" width="1536" height="1024"/>
+    <g id="whip-title" transform="translate(-10 260) scale(.745 .85)">
+      <use xlink:href="#word"/>
+    </g>
+    <g id="ns-title" transform="translate(276 239) scale(.46 .5)">
+      <use xlink:href="#initials"/>
+    </g>
+    <clipPath id="foreground"><path d="M0 315H290V200H512V512H0Z"/></clipPath>
+    <g id="coil" fill="none" stroke-linecap="round">
+      <use xlink:href="#lash" stroke="#0c2152" stroke-width="32"/>
+      <use xlink:href="#lash" stroke="#087cff" stroke-width="23"/>
+      <use xlink:href="#lash" stroke="url(#whip)" stroke-width="16"/>
+      <use xlink:href="#lash" stroke="white" stroke-width="6"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H512V512H0Z"/>
+  <path fill="#69dfff" opacity=".16" d="M250 250 0 80V0ZM250 250 118 0H177ZM250 250 342 0H450ZM250 250 512 58V124ZM250 250 512 295V370ZM250 250 445 512H352ZM250 250 145 512H46ZM250 250 0 300V237Z"/>
+  <path fill="#68faff" d="M0 210 110 152 92 187ZM320 282 512 174 512 198Z"/>
+  <use xlink:href="#coil"/>
+  <use xlink:href="#cast" transform="translate(-662 26) scale(.97)"/>
+  <use xlink:href="#cast" transform="translate(-279 -45) scale(.94)"/>
+  <path fill="url(#shade)" d="M0 350H512V512H0Z"/>
+  <use xlink:href="#coil" clip-path="url(#foreground)"/>
+  <g transform="rotate(-5 256 390) translate(256 390) skewX(-10) translate(-256 -390)" stroke-linejoin="round">
+    <path fill="#0d1531" d="M29 338H478L465 371 487 413 455 429 478 448 77 455 56 439 30 444 55 411Z"/>
+    <use xlink:href="#whip-title" stroke="#0d1531" stroke-width="30" fill="#0d1531"/>
+    <use xlink:href="#ns-title" stroke="#0d1531" stroke-width="48" fill="#0d1531"/>
+    <use xlink:href="#whip-title" y="6" fill="#438af1"/>
+    <use xlink:href="#ns-title" y="6" fill="#ec5414"/>
+    <use xlink:href="#whip-title" fill="url(#frost)"/>
+    <use xlink:href="#ns-title" fill="url(#gold)"/>
+  </g>
+  <path transform="translate(460 283) rotate(15) scale(.72)" d="M0-60 10-19 36-36 20-9 57 0 19 11 33 34 8 20 0 56-10 19-37 34-21 9-60 0-18-10-34-35-9-20Z" stroke="#22dcff" stroke-linejoin="round" stroke-width="6" fill="white"/>
+  <use xlink:href="#twinkle" x="84" y="58" fill="#fff"/>
+  <use xlink:href="#twinkle" transform="translate(26 174) scale(.6)" fill="#baffff"/>
+  <use xlink:href="#twinkle" transform="translate(423 33) scale(.55)" fill="#afffff"/>
+</svg>

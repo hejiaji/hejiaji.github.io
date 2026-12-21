@@ -1,5 +1,4 @@
 const launcherUrl = new URL("./launcher.svg", import.meta.url).href;
-const targetUrl = new URL("./target.svg", import.meta.url).href;
 import { drawCharacter } from "./character.js";
 import { drawPlatform } from "./platform.js";
 import { drawLasso } from "./lasso.js";
@@ -13,7 +12,12 @@ function image(src) {
     return img;
 }
 const launcher = image(launcherUrl);
-const target = image(targetUrl);
+const sprites = {
+    red: image(new URL("./target.svg", import.meta.url).href),
+    star: image(new URL("./star.svg", import.meta.url).href),
+    mine: image(new URL("./mine.svg", import.meta.url).href),
+    boss: image(new URL("./boss.svg", import.meta.url).href),
+};
 const tau = 2 * Math.PI;
 
 function shadow(ctx, x, y, width, height, alpha) {
@@ -68,23 +72,185 @@ function drawWhip(ctx, from, to, power, time, held) {
     ctx.restore();
 }
 
+function drawTarget(ctx, t, game) {
+    const { time, scale, bounds } = game;
+    const boss = t.kind === "boss";
+    const mine = t.kind === "mine";
+    const sprite = sprites[t.kind];
+    shadow(ctx, t.x, bounds.bottom - 17 * scale, t.radius, t.radius * 0.14, 0.28);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.save();
+    ctx.rotate(Math.sin(time * 1.7 + t.phase) * 0.05);
+    if (time < t.readyAt) ctx.globalAlpha = .65;
+    if (sprite.naturalWidth) {
+        const s = t.radius / (boss ? 68 : 54);
+        if (boss) ctx.drawImage(sprite, -100 * s, -100 * s, 200 * s, 200 * s);
+        else ctx.drawImage(sprite, -82 * s, -68 * s, 164 * s, 160 * s);
+    }
+    ctx.restore();
+
+    const fontSize = Math.max(19, 23 * scale);
+    const label = t.value > 0 ? "+" + t.value : String(t.value);
+    ctx.translate(0, t.radius * (mine ? 1.32 : 1.16) + fontSize * .56);
+    ctx.font = fontSize + 'px "Whip NS", sans-serif';
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = fontSize * .29;
+    ctx.strokeStyle = "#101831";
+    ctx.fillStyle = mine ? "#ff887d" : t.kind === "red" ? "white" : "#ffe150";
+    ctx.strokeText(label, 0, fontSize * .33);
+    ctx.fillText(label, 0, fontSize * .33);
+    if (boss) {
+        const width = 1.9 * t.radius;
+        const segment = width / game.total;
+        ctx.translate(-width / 2, fontSize * .75);
+        ctx.fillStyle = "#101831";
+        ctx.fillRect(-3, -3, width + 6, 16);
+        for (let i = 0; i < game.total; i++) {
+            ctx.fillStyle = i < t.hp ? "#ff476e" : "#434262";
+            ctx.fillRect(i * segment + 1, 0, segment - 2, 10);
+            ctx.fillStyle = "#ffffff66";
+            ctx.fillRect(i * segment + 1, 0, segment - 2, 3);
+        }
+    }
+    ctx.restore();
+}
+
+const blastShape = new Path2D("M-126 -45 L-62 -39 -80 -91 -26 -55 -8 -116 18 -58 79 -99 60 -37 125 -53 81 -9 137 23 67 32 87 83 32 54 13 113 -15 60 -67 95 -55 43 -123 57 -79 12 -135 0 -78 -17 Z");
+
+function mineBlast(ctx, { age, value, reduceMotion }) {
+    const fade = Math.min(1, (0.85 - age) * 4);
+    if (!reduceMotion) {
+        // A fast pressure ring, followed by slower rising smoke and falling sparks.
+        const wave = Math.min(1, age / 0.32);
+        ctx.globalAlpha = 1 - wave;
+        ctx.beginPath();
+        ctx.arc(0, 0, 40 + 146 * (1 - (1 - wave) ** 2), 0, tau);
+        ctx.strokeStyle = "#fff4bf";
+        ctx.lineWidth = 10 - 8 * wave;
+        ctx.stroke();
+        if (age < 0.76) {
+            ctx.globalAlpha = Math.min(0.94, age * 9, (0.76 - age) * 2.4);
+            for (let i = 0; i < 9; i++) {
+                const a = i * tau / 9;
+                const d = 37 + 58 * (1 - Math.exp(-age * 6));
+                const r = (24 + i % 3 * 6) * Math.min(1, age * 7);
+                const x = d * Math.cos(a), y = d * .74 * Math.sin(a) - age * (40 + i % 4 * 13);
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, tau);
+                ctx.fillStyle = "#312644";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x - r * .12, y - r * .2, r * .78, 0, tau);
+                ctx.fillStyle = age < .18 ? "#ff9955" : "#685872";
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = Math.max(0, 1 - age / .64);
+        for (let i = 0; i < 16; i++) {
+            const a = i * 2.4, v = 220 + i % 5 * 56;
+            const vx = Math.cos(a) * v, vy = Math.sin(a) * v - 90;
+            ctx.save();
+            ctx.translate(vx * age, vy * age + 340 * age * age);
+            ctx.rotate(Math.atan2(vy + 680 * age, vx));
+            ctx.fillStyle = i % 2 ? "#fff58d" : "#ff8a2c";
+            ctx.beginPath();
+            ctx.moveTo(-24, 0);
+            ctx.lineTo(0, -4);
+            ctx.lineTo(6, 0);
+            ctx.lineTo(0, 4);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    ctx.save();
+    const pop = reduceMotion ? .69 : Math.min(1, .4 + age * 8) * (1 - age * .52);
+    ctx.scale(pop, pop);
+    ctx.globalAlpha = reduceMotion ? fade : Math.max(0, Math.min(1, (.46 - age) * 5));
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#201633";
+    ctx.lineWidth = 10;
+    ctx.stroke(blastShape);
+    for (const color of ["#ff4926", "#ffae18", "#fff77a"]) {
+        ctx.fillStyle = color;
+        ctx.fill(blastShape);
+        ctx.scale(.76, .76);
+    }
+    ctx.restore();
+
+    ctx.globalAlpha = fade;
+    if (!reduceMotion) ctx.translate(0, -age * 65);
+    ctx.rotate(-.12);
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = "#18132e";
+    ctx.font = '46px "Whip NS", sans-serif';
+    ctx.strokeText("BOOM!", 0, 0);
+    ctx.fillStyle = "#fff9da";
+    ctx.fillText("BOOM!", 0, 0);
+    const penalty = value ? String(value) : "0 PTS";
+    ctx.font = '36px "Whip NS", sans-serif';
+    ctx.strokeText(penalty, 0, 37);
+    ctx.fillStyle = "#ff807a";
+    ctx.fillText(penalty, 0, 37);
+}
+
+function drawRevival(ctx, progress) {
+    const rise = 1 - (1 - progress) ** 2;
+    ctx.globalAlpha = 1 - progress;
+    ctx.shadowColor = "#18ecff";
+    ctx.shadowBlur = 9;
+    ctx.strokeStyle = "#c8ffff";
+    ctx.lineWidth = 5 - 3 * progress;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 48 + 65 * rise, 9 + 12 * rise, 0, 0, tau);
+    ctx.stroke();
+    const light = ctx.createLinearGradient(0, 0, 0, -250);
+    light.addColorStop(0, "#5dfbff9c");
+    light.addColorStop(1, "#5dfbff00");
+    ctx.fillStyle = light;
+    ctx.fillRect(-59, -250, 118, 250);
+    for (let i = 0; i < 12; i++) {
+        const x = (i % 2 ? 1 : -1) * (48 + 28 * Math.sin(i * 4) + 18 * rise);
+        const y = -22 - (i % 6) * 34 - 80 * rise;
+        const r = 7 + 4 * Math.sin(i * 5 + progress * tau);
+        ctx.fillStyle = i % 3 ? "#e5ffff" : "#ffef74";
+        ctx.beginPath();
+        for (let j = 0; j < 8; j++) {
+            const d = j % 2 ? r * .3 : r;
+            ctx.lineTo(x + d * Math.cos(j * tau / 8), y + d * Math.sin(j * tau / 8) * 1.4);
+        }
+        ctx.fill();
+    }
+}
+
 function particles(ctx, burst) {
-    const { age, x, y, value, combo, size } = burst;
+    const { age, x, y, value, combo, size, mine } = burst;
     const progress = Math.min(1, age / 0.45);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(size, size);
+    if (mine || burst.revive) {
+        if (mine) mineBlast(ctx, burst);
+        else drawRevival(ctx, progress);
+        ctx.restore();
+        return;
+    }
     ctx.globalAlpha = 1 - progress;
     ctx.beginPath();
     ctx.arc(0, 0, 18 + progress * 89, 0, tau);
     ctx.strokeStyle = "#fff3bf";
     ctx.lineWidth = (1 - progress) * 7;
     ctx.stroke();
+    const colors = ["#fff7e1", "#ffcc33", "#ff6736"];
     for (let i = 0; i < 18; i++) {
         ctx.save();
         ctx.rotate(i * 2.4);
         ctx.translate((30 + 120 * progress) * (0.55 + (i % 5) * 0.15), 0);
-        ctx.fillStyle = ["#fff7e1", "#ffcc33", "#ff6736"][i % 3];
+        ctx.fillStyle = colors[i % 3];
         ctx.beginPath();
         ctx.moveTo(-17, 0);
         ctx.lineTo(9, -4);
@@ -93,7 +259,7 @@ function particles(ctx, burst) {
         ctx.fill();
         ctx.restore();
     }
-    if (value) {
+    if (value !== undefined) {
         ctx.globalAlpha = Math.min(1, (0.85 - age) * 4);
         ctx.translate(0, -age * 75);
         ctx.rotate(-0.1);
@@ -102,13 +268,15 @@ function particles(ctx, burst) {
         ctx.lineWidth = 7;
         ctx.strokeStyle = "#121831";
         ctx.fillStyle = "#ffe250";
-        ctx.strokeText("+" + value, 0, 0);
-        ctx.fillText("+" + value, 0, 0);
+        const label = "+" + value;
+        ctx.strokeText(label, 0, 0);
+        ctx.fillText(label, 0, 0);
         if (combo > 1) {
             ctx.fillStyle = "#fff";
             ctx.font = '22px "Whip NS", sans-serif';
-            ctx.strokeText("×" + combo + " COMBO", 0, 26);
-            ctx.fillText("×" + combo + " COMBO", 0, 26);
+            const caption = "×" + combo + " COMBO";
+            ctx.strokeText(caption, 0, 26);
+            ctx.fillText(caption, 0, 26);
         }
     }
     ctx.restore();
@@ -193,22 +361,19 @@ export function drawArena(ctx, game) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.translate(shake * Math.cos(time * 120), shake * Math.sin(time * 157));
-    for (const t of targets) {
-        if (t.hit) continue;
-        const s = t.radius / 54;
-        shadow(ctx, t.x, ground - 17 * scale, t.radius, t.radius * 0.14, 0.28);
-        ctx.save();
-        ctx.translate(t.x, t.y);
-        ctx.rotate(Math.sin(time * 1.7 + t.phase) * 0.05);
-        if (target.naturalWidth) ctx.drawImage(target, -82 * s, -68 * s, 164 * s, 160 * s);
-        ctx.restore();
-    }
+    for (const t of targets) if (!t.hit) drawTarget(ctx, t, game);
     if (game.stage) drawStage(ctx, game);
     else {
         const { hip, rightHand } = doll.points;
-        const altitude = Math.max(0, ground - hip.y + hip.dy);
-        shadow(ctx, hip.x, ground + scale, 120 * scale, 18 * scale, 0.83 / (1 + altitude / 185));
-        drawCharacter(ctx, game.player, doll.points, scale);
+        const opacity = game.respawn?.fade ?? 1;
+        if (opacity > 0) {
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            const altitude = Math.max(0, ground - hip.y + hip.dy);
+            shadow(ctx, hip.x, ground + scale, 120 * scale, 18 * scale, 0.83 / (1 + altitude / 185));
+            drawCharacter(ctx, game.player, doll.points, scale);
+            ctx.restore();
+        }
         const gun = Math.min(width * 0.4, height * 0.4);
         const tip = { x: width - gun * 0.825, y: height - gun * 0.64 };
         const rest = game.started

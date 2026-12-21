@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="164" height="160" viewBox="-82 -68 164 160">
+  <defs>
+    <linearGradient id="steel" x2=".25" y2="1">
+      <stop stop-color="#a7b7cd"/><stop offset=".23" stop-color="#525e78"/><stop offset=".55" stop-color="#283047"/><stop offset="1" stop-color="#151a2e"/>
+    </linearGradient>
+    <linearGradient id="alarm" x2=".15" y2="1">
+      <stop stop-color="#ffb28d"/><stop offset=".24" stop-color="#ff5851"/><stop offset=".65" stop-color="#ff1638"/><stop offset="1" stop-color="#b90331"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset=".7" stop-color="#ff3842"/><stop offset="1" stop-color="#ff0033" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spike">
+      <path d="M-13-46L0-69 13-46Z" fill="#343d57" stroke="#0d1329" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-9-48L0-65-1-48Z" fill="#9fadc3"/>
+    </g>
+    <g id="pair">
+      <use xlink:href="#spike" transform="rotate(-22.5)"/>
+      <use xlink:href="#spike" transform="rotate(22.5)"/>
+    </g>
+    <path id="cross" d="M-24-14L-14-24 0-10 14-24 24-14 10 0 24 14 14 24 0 10-14 24-24 14-10 0Z"/>
+  </defs>
+  <use xlink:href="#pair"/><use xlink:href="#pair" transform="rotate(90)"/>
+  <use xlink:href="#pair" transform="rotate(180)"/><use xlink:href="#pair" transform="rotate(270)"/>
+  <circle cy="4" r="53" fill="#090f20" stroke="#0d1329" stroke-width="5"/>
+  <circle r="53" fill="url(#steel)" stroke="#0d1329" stroke-width="5"/>
+  <circle r="51" fill="url(#glow)"/>
+  <circle r="40" fill="#81052d" stroke="#0d1329" stroke-width="4"/>
+  <circle cy="-1" r="36" fill="url(#alarm)" stroke="#ff7962" stroke-width="3"/>
+  <g stroke-linejoin="round">
+    <use xlink:href="#cross" y="3" fill="#92052e" stroke="#92052e" stroke-width="4"/>
+    <use xlink:href="#cross" fill="white" stroke="white" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-45-15A48 48 0 0 1-13-46" stroke="#cbd6ed" stroke-width="3"/>
+    <path d="M-24-22A33 33 0 0 1 8-32" stroke="#ffdbbf" stroke-width="3"/>
+    <path d="M-49 0H-44M44 0H49M0-49V-44M0 44V49" stroke="#ff6254" stroke-width="4"/>
+  </g>
+</svg>

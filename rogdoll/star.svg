@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="164" height="160" viewBox="-82 -68 164 160">
+  <defs>
+    <linearGradient id="gold" x1=".3" x2=".65" y2="1">
+      <stop stop-color="#fffbc0"/><stop offset=".21" stop-color="#ffdb38"/><stop offset=".53" stop-color="#ff9722"/>
+      <stop offset=".68" stop-color="#ffec54"/><stop offset="1" stop-color="#ffb01c"/>
+    </linearGradient>
+    <linearGradient id="recess" x2=".25" y2="1">
+      <stop stop-color="#c34c0d"/><stop offset=".52" stop-color="#ff9411"/><stop offset="1" stop-color="#e3630d"/>
+    </linearGradient>
+    <linearGradient id="trail" x2="0" y2="1">
+      <stop stop-color="#fffff8"/><stop offset=".3" stop-color="#fff87c"/><stop offset="1" stop-color="#ffb51e" stop-opacity="0"/>
+    </linearGradient>
+    <g id="wing" stroke="#12162e" stroke-width="4.5" stroke-linejoin="round">
+      <path d="M39 4L68 2Q64 22 43 28Z" fill="#ffad19"/>
+      <path d="M42-14Q62-16 78-28Q77 4 52 11H42Z" fill="url(#gold)"/>
+      <path d="M54-9Q63-11 72-17L69-10Q63-6 55-4Z" stroke="none" fill="#fffbc7"/>
+    </g>
+    <path id="star" d="M0-38L11-13 37-10 18 8 23 34 0 21-23 34-18 8-37-10-11-13Z"/>
+    <path id="glint" d="M0-14Q1-2 12 0Q1 2 0 14Q-1 2-12 0Q-1-2 0-14" fill="white"/>
+  </defs>
+  <path d="M-17 52L0 91 17 52Z" fill="url(#trail)"/>
+  <path d="M-8 56L0 76 8 56Z" fill="#ffffdb"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+  <circle cy="5" r="54" fill="#a43b19" stroke="#12162e" stroke-width="5"/>
+  <circle r="54" fill="url(#gold)" stroke="#12162e" stroke-width="4.5"/>
+  <circle cy="1" r="44" fill="url(#recess)" stroke="#fff494" stroke-width="3"/>
+  <circle cy="-1" r="43.5" fill="none" stroke="#aa460d" stroke-width="3"/>
+  <g stroke-linejoin="round">
+    <use xlink:href="#star" y="4" fill="#9b3813" stroke="#9b3813" stroke-width="5"/>
+    <use xlink:href="#star" fill="#fff57a" stroke="#663014" stroke-width="4.5"/>
+  </g>
+  <path d="M0 0V-38L-11-13ZM0 0L-37-10-18 8ZM0 0L11-13 37-10Z" fill="#fffde0"/>
+  <path d="M0 0V-38L11-13ZM0 0L-23 34-18 8ZM0 0L37-10 18 8Z" fill="#ffde27"/>
+  <path d="M0 0L-23 34 0 21 23 34Z" fill="#ffb01c"/>
+  <path d="M-44-20A49 49 0 0 1 4-49" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <use xlink:href="#glint" x="-33" y="-37"/><use xlink:href="#glint" transform="translate(37 30) scale(.8)"/>
+</svg>

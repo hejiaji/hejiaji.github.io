@@ -73,7 +73,7 @@ function render(next) {
         return;
     }
 
-    if (score > best) {
+    if (seconds === 0 && score > best) {
         best = score;
         store("best", best);
     }
@@ -81,8 +81,15 @@ function render(next) {
     find(".wr-clock span").textContent = seconds === 60 ? "1:00" : "0:" + String(seconds).padStart(2, "0");
     find(".wr-score strong").textContent = score;
     find(".wr-best span").textContent = best;
+    const wave = find(".wr-wave");
+    const left = total - cleared;
+    wave.classList.toggle("wr-boss", round.boss);
+    const bossLabel = left ? "Boss · " + left + (left === 1 ? " hit left" : " hits left") : "Boss defeated!";
+    const status = round.boss ? bossLabel : "Wave " + round.wave + (left ? " · " + left + " left" : " clear!");
+    if (wave.textContent !== status) wave.textContent = status;
     if (seconds === 0 && !finished.open) {
         find(".wr-result").textContent = score;
+        find("#wave-result").textContent = "Wave " + round.wave + " · " + round.bosses + (round.bosses === 1 ? " boss defeated" : " bosses defeated");
         find("#best-score").textContent = best;
         finished.showModal();
     }
@@ -92,7 +99,7 @@ function pause() {
     if (paused.open || finished.open) return;
     game.pause(true);
     find("#instructions").textContent = round.timed
-        ? "Fling your character into targets. Chain hits for up to 5× points."
+        ? "Hit reds for 100 and stars for 300. Chain hits for up to 5× points. Mines cost 200 and break your combo. Every third wave, hit the boss for 100 per strike and 1,000 on the final hit."
         : "Follow the level hint. A miss returns that character to the platform.";
     paused.showModal();
 }

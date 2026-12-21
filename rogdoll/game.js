@@ -2,20 +2,18 @@ import { createDoll } from "./physics.js";
 import { drawArena } from "./arena.js";
 import { characters } from "./character.js";
 import { createStage } from "./levels.js";
+import { createWave, moveTargets, strike } from "./targets.js";
 
-export const initialRound = { score: 0, seconds: 60, started: false, timed: false, level: 1, cleared: 0, total: 1, hint: "", fair: false };
+export const initialRound = {
+    score: 0, seconds: 60, started: false, timed: false, level: 1, cleared: 0, total: 1, hint: "", fair: false,
+    wave: 1, boss: false, bosses: 0,
+};
 const step = 1 / 120;
-const patterns = [
-    [[0.2, 0.44], [0.5, 0.265], [0.8, 0.44]],
-    [[0.18, 0.29], [0.49, 0.48], [0.81, 0.31]],
-    [[0.26, 0.55], [0.38, 0.27], [0.73, 0.39]],
-    [[0.19, 0.37], [0.61, 0.28], [0.79, 0.55]],
-];
 
 export function createGame(canvas, update, onPause, startTimed, { level = 1, player = characters[0] } = {}) {
     const ctx = canvas.getContext("2d");
     const g = { height: 800, time: 0, level, player };
-    let frame, lastFrame, elapsed, accumulator, wave, nextWave, lastHit, lastBounce, combo;
+    let frame, lastFrame, elapsed, accumulator, nextWave, lastHit, lastBounce, combo;
     let input, paused, audio, nextLevel;
     let sound = true;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,27 +39,20 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function report() {
-        const { score, seconds, started, timed, level, cleared, total } = g;
+        const { score, seconds, started, timed, level, cleared, total, wave, bosses, boss } = g;
         g.hint = g.stage?.hint() || "";
-        update({ score, seconds, started, timed, level, cleared, total, hint: g.hint, fair: !!g.stage?.fair });
+        update({ score, seconds, started, timed, level, cleared, total, wave, bosses, boss, hint: g.hint, fair: boss || !!g.stage?.fair });
     }
 
     function spawn() {
-        g.targets = patterns[wave % patterns.length].map(([u, v], i) => ({
-            u, v, phase: i * 1.8, hit: false,
-        }));
-        moveTargets();
+        g.targets = createWave(g.wave);
+        // A rebound from the previous wave can score, but can't trigger a new mine.
+        g.minesArmed = false;
+        g.boss = g.targets.some(t => t.kind === "boss");
+        g.cleared = 0;
+        g.total = g.targets.reduce((sum, t) => sum + (t.kind === "mine" ? 0 : t.hp), 0);
+        moveTargets(g, reduceMotion);
         nextWave = 0;
-    }
-
-    function moveTargets() {
-        const narrow = g.width < 620;
-        for (const t of g.targets) {
-            const phase = g.time * (1.7 + Math.min(wave, 8) * 0.19) + t.phase;
-            t.radius = Math.min(49, g.width * 0.082);
-            t.x = g.width * (t.u + Math.min(wave * 0.014, 0.055) * Math.sin(phase * 0.7));
-            t.y = g.height * (t.v + (narrow ? 0.04 : 0)) + (reduceMotion && !wave ? 0 : 6 + Math.min(wave, 7) * 4) * Math.cos(phase);
-        }
     }
 
     function cast(point) {
@@ -107,6 +98,10 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     function placePlayer(player) {
         cancel();
         g.player = player;
+        if (g.respawn) {
+            g.respawn.fade = 0;
+            return;
+        }
         if (g.timed) g.doll = createDoll(g.width / 2, g.bounds.bottom, g.scale, player.pose);
         else enterLevel(g.level);
     }
@@ -129,14 +124,14 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
             g.total = g.stage.actors.length;
         }
         g.bursts = [];
-        moveTargets();
+        moveTargets(g, reduceMotion);
     }
 
     function reset(timed = false) {
         cancel();
-        Object.assign(g, initialRound, { level: g.level || 1, timed, stage: null, shake: 0, targets: [] });
+        Object.assign(g, initialRound, { level: g.level || 1, timed, stage: null, shake: 0, targets: [], respawn: null });
         nextLevel = 0;
-        elapsed = wave = accumulator = combo = 0;
+        elapsed = accumulator = combo = 0;
         lastHit = lastBounce = -10;
         paused = false;
         resize();
@@ -162,42 +157,98 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         tone(220, 85, 0.21);
     }
 
+    function scoreTarget(t) {
+        const mine = t.kind === "mine";
+        const boss = t.kind === "boss";
+        let value;
+        if (mine) {
+            combo = 0;
+            value = Math.max(-g.score, t.value);
+            cancel();
+            g.minesArmed = false;
+            g.respawn = { at: g.time + 0.75, fade: reduceMotion ? 0 : 1 };
+            if (!reduceMotion) {
+                // Let the initial recoil play out as the character disappears.
+                const { hip, neck } = g.doll.points;
+                const dx = (hip.x + neck.x) / 2 - t.x;
+                const dy = (hip.y + neck.y) / 2 - t.y;
+                const strength = 540 * g.scale / Math.max(t.radius, Math.hypot(dx, dy));
+                g.doll.kick(dx * strength, dy * strength - 230 * g.scale);
+            }
+            tone(950, 80, 0.08, 0.1);
+            tone(155, 32, 0.5, 0.23);
+            tone(85, 27, 0.56, 0.13, 0.05);
+        } else if (boss) {
+            combo = 0;
+            value = t.hit ? t.value : 100;
+            tone(80, 340, 0.2, 0.16);
+            if (t.hit) {
+                g.bosses++;
+                tone(660, 880, 0.18, 0.1, 0.1);
+                tone(880, 1320, 0.35, 0.1, 0.23);
+            }
+        } else {
+            combo = g.time - lastHit < 1.35 ? Math.min(5, combo + 1) : 1;
+            lastHit = g.time;
+            value = t.value * combo;
+            tone(230, 62, 0.13, 0.12);
+            tone(420 + combo * 80, 960 + combo * 100, 0.2, 0.095, 0.04);
+            if (t.kind === "star") tone(1250, 1850, 0.17, 0.08, 0.12);
+        }
+        g.score += value;
+        g.bursts.push({ x: t.x, y: t.y, value, combo, mine, reduceMotion, age: 0, size: Math.min(g.scale, 1) });
+        if (!reduceMotion) g.shake = mine || (boss && t.hit) ? 12 : 7;
+        if (!mine) g.cleared++;
+        if (g.cleared === g.total) {
+            nextWave = g.time + (boss ? .85 : .55);
+            g.targets = [];
+        }
+        report();
+    }
+
     function advanceTargets() {
+        if (g.respawn) {
+            // Keep the targets moving, but skip all contacts until the new doll is ready.
+            moveTargets(g, reduceMotion);
+            if (g.respawn.fade > 0) {
+                g.doll.step(step, g.bounds);
+                g.respawn.fade = Math.max(0, g.respawn.fade - step / 0.13);
+            }
+            if (g.time >= g.respawn.at) {
+                g.respawn = null;
+                placePlayer(g.player);
+                tone(440, 880, 0.16);
+                tone(880, 1320, 0.2, 0.06, 0.09);
+                if (!reduceMotion) {
+                    g.bursts.push({ x: g.width / 2, y: g.bounds.bottom, size: g.scale, age: 0, revive: true });
+                }
+            }
+            return;
+        }
         const impact = g.doll.step(step, g.bounds);
         if (impact && impact.speed > 460 * g.scale && g.time - lastBounce > 0.125) {
             lastBounce = g.time;
             g.bursts.push({ ...impact, age: 0, size: 0.43 * g.scale });
             tone(110, 38, 0.16, 0.11);
         }
-        if (nextWave && g.time >= nextWave) {
-            wave++;
+        if (nextWave) {
+            if (g.time < nextWave) return;
+            g.wave++;
             spawn();
-        }
-        moveTargets();
-        for (const t of g.targets) {
-            if (t.hit) continue;
-            const hit = Object.values(g.doll.points).some(p =>
-                Math.hypot(p.x - t.x, p.y - t.y) < t.radius + p.radius
-            );
-            if (!hit) continue;
-            t.hit = true;
-            combo = g.time - lastHit < 1.35 ? Math.min(5, combo + 1) : 1;
-            lastHit = g.time;
-            const value = 100 * combo;
-            g.score += value;
-            g.bursts.push({ x: t.x, y: t.y, value, combo, age: 0, size: Math.min(g.scale, 1) });
-            if (!reduceMotion) g.shake = 7;
-            tone(230, 62, 0.13, 0.12);
-            tone(420 + combo * 80, 960 + combo * 100, 0.2, 0.095, 0.04);
-            if (g.targets.every(item => item.hit)) nextWave = g.time + 0.55;
             report();
+        } else {
+            moveTargets(g, reduceMotion);
+        }
+        for (const t of g.targets) {
+            if (!t.hit && strike(t, g)) scoreTarget(t);
+            if (nextWave || g.respawn) break;
         }
     }
 
     function advance() {
         if (g.timed) {
             if (g.started && g.seconds) advanceTargets();
-            else moveTargets();
+            else moveTargets(g, reduceMotion);
         } else if (nextLevel && g.time >= nextLevel) {
             enterLevel(g.level + 1);
         } else {
@@ -206,7 +257,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         }
         g.shake *= 0.88;
         for (const burst of g.bursts) burst.age += step;
-        g.bursts = g.bursts.filter(b => b.age < (b.value ? 0.85 : 0.45));
+        g.bursts = g.bursts.filter(b => b.age < (b.value !== undefined ? 0.85 : 0.45));
     }
 
     function tick(now) {
@@ -236,6 +287,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
 
     function start() {
         enableAudio();
+        if (g.timed) g.minesArmed = true;
         if (!g.started) {
             g.started = true;
             lastFrame = performance.now();
@@ -265,7 +317,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function down(event) {
-        if (input || paused || !g.seconds || nextLevel || event.button !== 0) return;
+        if (input || paused || !g.seconds || nextLevel || g.respawn || event.button !== 0) return;
         const pos = position(event);
         const actor = g.stage?.nearest(pos.x, pos.y);
         if (!g.timed && !actor) {
@@ -292,6 +344,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
 
     function move(event) {
         if (!input || input.id !== event.pointerId) return;
+        if (g.timed) g.minesArmed = true;
         const pos = position(event);
         const { actor, doll, trail } = input;
         if (input.wall) {
@@ -343,7 +396,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         const velocities = { ArrowLeft: [-1250, -950], ArrowRight: [1250, -950], ArrowUp: [0, -1370], ArrowDown: [0, 1250] };
         if (!velocities[event.key] || input) return;
         event.preventDefault();
-        if (event.repeat) return;
+        if (event.repeat || g.respawn) return;
         const [vx, vy] = velocities[event.key];
         const actor = g.stage?.actors.find(a => !a.cleared && !a.moving && g.stage.time >= a.retryAt);
         if (!g.timed && !actor) return;
