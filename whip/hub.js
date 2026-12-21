@@ -24,7 +24,7 @@ export function createHub(records, startLevel) {
     function refresh() {
         document.querySelector("#levels small").textContent = records.cleared === lastLevel
             ? records.stars + " / " + lastLevel * 3 + " stars"
-            : records.cleared ? "Continue at level " + records.next : "6 worlds · 48 levels";
+            : records.cleared ? "Level " + records.next + " or start at 1" : "6 worlds · 48 levels";
     }
     refresh();
 
@@ -53,10 +53,17 @@ export function createHub(records, startLevel) {
                 <small>Levels ${first}–${first + worldSize - 1}</small>
             </button>`;
         }).join("");
-        const quick = records.cleared === lastLevel ? records.stages.findIndex(n => starsFor(n) < 3) + 1 : records.next;
+        const complete = records.cleared === lastLevel;
+        const quick = complete ? records.stages.findIndex(n => starsFor(n) < 3) + 1 : records.next;
+        const resume = quick > 1
+            ? `<button class="wr-action" data-level="${quick}">${complete ? "Replay" : "Continue"} level ${quick} ▸</button>`
+            : "";
         show("Level map", "★ " + records.stars + " / " + lastLevel * 3, `
             <div class="world-grid">${cards}</div>
-            <button class="wr-action" data-level="${quick || 1}">${records.cleared === lastLevel ? "Replay" : "Play"} level ${quick || 1} ▸</button>`);
+            <div class="level-actions">
+                ${resume}
+                <button class="wr-action" data-level="1">Start at level 1</button>
+            </div>`);
     }
 
     function world(w) {

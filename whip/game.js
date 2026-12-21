@@ -1,3 +1,4 @@
+import { createEffects } from "./audio.js";
 import { createDoll } from "./physics.js";
 import { drawArena } from "./arena.js";
 import { characters } from "./character.js";
@@ -14,34 +15,14 @@ export const initialRound = {
 export const timeBonus = { points: 500, seconds: 2, limit: clockBonus.limit };
 const step = 1 / 120;
 
-export function createGame(canvas, update, onPause, startTimed, { level = 1, player = characters[0] } = {}) {
+export function createGame(canvas, update, onPause, startTimed, { level = 1, player = characters[0], onSound } = {}) {
     const ctx = canvas.getContext("2d");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const g = { height: 800, time: 0, level, player, reduceMotion };
     let frame, lastFrame, elapsed, accumulator, nextWave, lastHit, lastBounce, combo;
-    let input, paused, audio, nextLevel;
+    let input, paused, nextLevel;
     let deck, doubleUntil, scoreBonus, levelStart;
-    let sound = true;
-
-    function tone(start, end, duration, volume = 0.08, delay = 0) {
-        if (!sound || !audio) return;
-        const now = audio.currentTime + delay;
-        const osc = audio.createOscillator(), gain = audio.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(start, now);
-        osc.frequency.exponentialRampToValueAtTime(end, now + duration);
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(gain).connect(audio.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-    }
-
-    function enableAudio() {
-        if (!sound || !window.AudioContext) return;
-        if (!audio) audio = new AudioContext();
-        if (audio.state === "suspended") audio.resume();
-    }
+    const { tone, unlock, setSound, close } = createEffects(onSound);
 
     function report() {
         const { score, seconds, bonusSeconds, started, timed, level, cleared, total, wave, bosses, boss } = g;
@@ -68,7 +49,6 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function cast(point) {
-        enableAudio();
         tone(230, 960, 0.09, 0.06);
         g.lasso = { point, at: g.time, retractAt: g.time + 0.11 };
     }
@@ -355,7 +335,6 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function start() {
-        enableAudio();
         if (g.timed) g.minesArmed = true;
         else levelStart ??= g.time;
         if (!g.started) {
@@ -387,7 +366,9 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function down(event) {
+        if (event.isPrimary === false) return;
         if (input || paused || !g.seconds || nextLevel || g.respawn || event.button !== 0) return;
+        unlock();
         const pos = position(event);
         const actor = g.stage?.nearest(pos.x, pos.y);
         if (!g.timed && !actor) {
@@ -438,6 +419,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function up(event) {
+        if (event.isPrimary !== false) unlock();
         if (!input || input.id !== event.pointerId) return;
         move(event);
         const { doll } = input;
@@ -467,6 +449,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         if (!velocities[event.key] || input) return;
         event.preventDefault();
         if (event.repeat || g.respawn) return;
+        unlock();
         const [vx, vy] = velocities[event.key];
         if (g.level >= 17 && g.stage?.actors.some(a => a.moving && !a.cleared)) return;
         const actor = g.stage?.actors.find(a => !a.locked && !a.cleared && !a.moving && g.stage.time >= a.retryAt);
@@ -497,7 +480,15 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     function visibility() {
         if (document.hidden && g.started && g.seconds && !paused) onPause();
     }
-    const handlers = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, lostpointercapture: cancel };
+
+    // A second finger can lose implicit capture while the first is still dragging.
+    function cancelPointer(event) {
+        if (input?.id === event.pointerId) cancel();
+    }
+    const handlers = {
+        pointerdown: down, pointermove: move, pointerup: up, touchend: unlock,
+        pointercancel: cancelPointer, lostpointercapture: cancelPointer,
+    };
     Object.entries(handlers).forEach(([name, fn]) => canvas.addEventListener(name, fn));
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -513,11 +504,9 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
             paused = value;
             lastFrame = 0;
             if (value) cancel();
+            else unlock();
         },
-        setSound(value) {
-            sound = value;
-            if (value && audio) tone(540, 880, 0.15);
-        },
+        setSound,
         destroy() {
             cancelAnimationFrame(frame);
             observer.disconnect();
@@ -525,7 +514,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
             Object.entries(handlers).forEach(([name, fn]) => canvas.removeEventListener(name, fn));
             window.removeEventListener("keydown", keys);
             document.removeEventListener("visibilitychange", visibility);
-            if (audio) audio.close();
+            close();
         },
     };
 }

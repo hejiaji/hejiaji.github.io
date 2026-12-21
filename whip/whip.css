@@ -36,6 +36,10 @@
 @media (hover: hover) {
     .wr-game button:hover { filter: brightness(1.18); translate: 0 -2px; }
 }
+#play {
+    touch-action: none;
+    -webkit-touch-callout: none;
+}
 .wr-arena {
     display: block;
     width: 100%;
@@ -308,6 +312,12 @@
     box-shadow: inset 0 2px #849ccd, inset 0 -3px #182144, 0 3px var(--ink), 0 6px 10px #15144040;
 }
 .wr-control svg { width: 52%; height: 52%; filter: drop-shadow(0 2px #101832); }
+#sound svg { width: 60%; height: 60%; }
+#sound .wr-muted { color: #ff9487; }
+#sound .wr-retry { color: var(--gold); stroke-width: 3.5; }
+#sound:not([data-state="on"]) .wr-audible,
+#sound:is([data-state="on"], [data-state="blocked"]) .wr-muted,
+#sound:not([data-state="blocked"]) .wr-retry { display: none; }
 .wr-game .wr-action {
     display: inline-flex;
     align-items: center;

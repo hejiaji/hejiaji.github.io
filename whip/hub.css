@@ -57,6 +57,12 @@
 @media (max-height: 500px) and (min-aspect-ratio: 6/5) {
     .wr-wave { position: absolute; transform: translateX(-50%); }
 }
+/* Keep the three controls clear of the score in narrow split-screen games. */
+@media (max-width: 580px) and (aspect-ratio > 3/4) {
+    .wr-game[data-world]:has(.wr-scoreboard:not([hidden])) .wr-logo { display: none; }
+    .wr-scoreboard { left: 0; transform: none; font-size: min(3.2vw, 15px); }
+    .wr-wave { left: 0; transform: none; border-radius: 0 0 .7em .7em; }
+}
 
 #hub {
     --spacing: clamp(10px, 2vmin, 22px);
@@ -93,6 +99,17 @@
 #hub-total { text-align: right; font-size: .86em; color: var(--gold); }
 #hub-body { display: grid; gap: var(--spacing); }
 #hub-body .wr-action { justify-self: center; padding: .46em 1.25em; margin-bottom: .25em; }
+.level-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing);
+}
+.level-actions .wr-action + .wr-action, #from-start {
+    background: linear-gradient(#acffff, #3bedff 48%, #19cffa);
+    box-shadow: inset 0 3px #d4ffff, inset 0 -4px #1074ce, 0 4px var(--ink);
+    text-shadow: 0 1px #acffff;
+}
 #hub button:disabled { cursor: default; filter: none; translate: none; }
 .hub-lock { width: 1em; height: 1em; vertical-align: -.12em; }
 .world-grid, .record-grid, .stage-grid {
@@ -218,6 +235,7 @@
     .record-panel dl div { padding: .32em 0; }
 }
 @media (max-width: 600px) {
+    .level-actions .wr-action { min-width: min(100%, 13em); }
     .hub-bar { margin-inline: 0; }
     #hub h2 { font-size: 1.21em; }
     #hub-total { font-size: .75em; }

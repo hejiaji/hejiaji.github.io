@@ -10,6 +10,7 @@ const finished = find("#finished");
 const players = find(".wr-players");
 const gems = find("#gems");
 const play = find("#play");
+const arena = find(".wr-arena");
 const menu = find(".wr-menu");
 const root = find(".wr-game");
 let game;
@@ -18,8 +19,38 @@ let round = initialRound;
 const victory = find("#victory");
 const records = loadRecords();
 const hub = createHub(records, level => choose(false, level));
-let sound = read("sound", true);
+const soundButton = find("#sound");
+let sound = read("sound", true) !== false;
 let unlocked = 0;
+
+function showSound(state) {
+    const labels = { on: "Mute sound", off: "Turn sound on", blocked: "Retry sound", unavailable: "Sound unavailable" };
+    soundButton.dataset.state = state;
+    soundButton.disabled = state === "unavailable";
+    soundButton.setAttribute("aria-pressed", state === "on");
+    soundButton.title = labels[state];
+    soundButton.setAttribute("aria-description", labels[state]);
+}
+
+function toggleSound() {
+    if (!game || soundButton.disabled) return;
+    sound = !sound || soundButton.dataset.state === "blocked";
+    game.setSound(sound);
+    store("sound", sound);
+}
+soundButton.addEventListener("click", toggleSound);
+
+// The arena uses pointer events. Suppress Safari's pinch and double-tap
+// gestures there, but leave single taps on controls and dialog scrolling alone.
+function preventPlayZoom(event) {
+    if (!event.cancelable || event.target.closest("dialog")) return;
+    if (!event.touches || event.target === arena || event.touches.length > 1) {
+        event.preventDefault();
+    }
+}
+for (const type of ["touchstart", "touchmove", "touchend", "gesturestart", "gesturechange"]) {
+    play.addEventListener(type, preventPlayZoom, { passive: false });
+}
 
 function outfitCount() {
     return outfits.filter(k => available(k, records)).length;
@@ -146,18 +177,25 @@ function home() {
     menu.hidden = false;
 }
 
-function choose(timed, level = records.next) {
+function choose(timed, level = 1) {
     unlocked = outfitCount();
+    const label = timed ? "Restart at wave 1" : "Retry current level";
+    find("#restart").setAttribute("aria-label", label);
+    find("#restart").title = label;
     menu.hidden = true;
     root.classList.remove("wr-at-home");
     play.hidden = false;
-    game = createGame(find(".wr-arena"), render, pause, timed, { level, player });
+    game = createGame(arena, render, pause, timed, { level, player, onSound: showSound });
     game.setSound(sound);
 }
 
-find("#victory .wr-action").addEventListener("click", () => {
+find("#victory-map").addEventListener("click", () => {
     home();
     hub.map();
+});
+find("#from-start").addEventListener("click", () => {
+    home();
+    choose(false, 1);
 });
 find("#victory .wr-switch-mode").addEventListener("click", home);
 victory.addEventListener("cancel", event => event.preventDefault());
@@ -186,8 +224,6 @@ document.addEventListener("keydown", event => {
     } else if (key === "escape") {
         event.preventDefault();
     } else if (key === "m" && !event.repeat) {
-        sound = !sound;
-        game.setSound(sound);
-        store("sound", sound);
+        toggleSound();
     }
 });

@@ -56,7 +56,7 @@
                 </button>
                 <button id="targets" type="button" class="wr-choice wr-targets">
                     <span>Targets</span>
-                    <small>60s + bonus time</small>
+                    <small>Start at wave 1</small>
                 </button>
                 <div class="wr-extras">
                     <button type="button" id="records">
@@ -112,6 +112,14 @@
                     <span id="gems" role="img"></span>
                 </div>
                 <div class="wr-controls">
+                    <button id="sound" type="button" class="wr-control" aria-label="Sound" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 9h4l5-5v16l-5-5H2Z" fill="currentColor"/>
+                            <path class="wr-audible" d="M15 8a6 6 0 0 1 0 8m3-12a11 11 0 0 1 0 16"/>
+                            <path class="wr-muted" d="m15 9 6 6m0-6-6 6"/>
+                            <path class="wr-retry" d="M18 6v7m0 4v.5"/>
+                        </svg>
+                    </button>
                     <button id="home" type="button" class="wr-control" aria-label="Home" title="Home">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m2.5 11 9.5-8 9.5 8M5 9v11h5v-7h4v7h5V9"/>
@@ -164,14 +172,15 @@
                 <p id="bonus-result" hidden></p>
                 <p id="new-kit" hidden></p>
                 <p>Best score · <span id="best-score"></span></p>
-                <button id="again" type="button" class="wr-action">Play again</button>
+                <button id="again" type="button" class="wr-action">Start at wave 1</button>
                 <button type="button" class="wr-switch-mode">Home</button>
             </dialog>
             <dialog id="victory" class="wr-dialog" aria-labelledby="victory-title">
                 <h2 id="victory-title">All 48 cleared!</h2>
                 <div id="victory-stars"></div>
                 <p id="victory-score"></p>
-                <button type="button" class="wr-action">Level map</button>
+                <button id="victory-map" type="button" class="wr-action">Level map</button>
+                <button id="from-start" type="button" class="wr-action">Start at level 1</button>
                 <button type="button" class="wr-switch-mode">Home</button>
             </dialog>
         </div>
