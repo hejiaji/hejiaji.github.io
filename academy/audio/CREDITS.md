@@ -1,0 +1,11 @@
+# ABC Express voices
+
+The game includes speech generated locally for these lessons. Only the rendered audio is included.
+
+- American English uses [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M), speaker ID 3 in the [sherpa-onnx build](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html).
+- The Mandarin names in `names.mp3` use [Kokoro v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), speaker ID 6. This file also contains the English names and example sentences for J, N and S.
+- Other Mandarin recordings use the Serena preset from [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) through [MLX Audio](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit).
+
+Each MP3 contains a set of prompts. The entries in `src/audio/voices.js` list the file name, start time and duration in seconds. Both languages use the same English letter names and picture words. The recordings are in `letters.mp3`, `words.mp3` and `names.mp3`. If you change a recording, update its timing entries. The Academy build updates the offline cache version automatically.
+
+See [instrument recordings](fx/CREDITS.md) for the game cues.
