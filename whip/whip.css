@@ -191,6 +191,26 @@
     border-width: 0.15em 0.15em 0 0;
     border-radius: 0.07em;
 }
+.wr-offline {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.36em 0.85em;
+    border-radius: 2em;
+    background: #0d1630de;
+    color: #ffe475;
+    font-size: clamp(13px, 2.15vmin, 21px);
+    text-align: center;
+}
+.wr-offline.is-ready { color: white; }
+.wr-offline.is-ready::before {
+    content: "";
+    width: 0.35em;
+    height: 0.65em;
+    border: solid #68ffd2;
+    border-width: 0 0.17em 0.17em 0;
+    transform: translateY(-0.08em) rotate(45deg);
+}
 @media (max-aspect-ratio: 11/10) {
     .wr-at-home {
         background-position: center bottom;
@@ -204,10 +224,11 @@
         bottom: 44%;
     }
     .wr-choices {
-        top: 59%;
+        top: 57.5%;
         width: min(82vw, 44dvh);
         font-size: min(8vw, 4.5dvh);
     }
+    .wr-offline { margin-top: -0.45em; }
 }
 .wr-game .wr-switch-mode {
     margin: 1.3em auto 0;

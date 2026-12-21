@@ -21,6 +21,7 @@
         [hidden] { display: none !important; }
     </style>
     <script type="module" src="./app.js"></script>
+    <script type="module" src="./offline.js"></script>
 </head>
 <body>
     <main class="wr-game wr-at-home" aria-label="Whip NS">
@@ -56,6 +57,7 @@
                     <span>Targets</span>
                     <small>60-second challenge</small>
                 </button>
+                <span id="offline" class="wr-offline" role="status" hidden></span>
             </div>
         </div>
         <div id="play" hidden>

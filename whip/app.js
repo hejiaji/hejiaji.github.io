@@ -30,8 +30,15 @@ const root = find(".wr-game");
 let game;
 let player = characters[0];
 let round = initialRound;
+const savedLevel = read("level", 1);
+let resumeLevel = Number.isSafeInteger(savedLevel) && savedLevel > 0 ? savedLevel : 1;
 let best = Number(read("best", 0)) || 0;
 let sound = read("sound", true);
+
+function updateLevelLabel() {
+    find("#levels small").textContent = resumeLevel > 1 ? "Continue at level " + resumeLevel : "Clear each stage";
+}
+updateLevelLabel();
 
 for (const character of characters) {
     const button = find("#portrait").content.firstElementChild.cloneNode(true);
@@ -61,6 +68,12 @@ function render(next) {
     find("#level-hint").hidden = timed;
 
     if (!timed) {
+        // Save before the clear animation, even if the player closes the app immediately.
+        if (complete && level >= resumeLevel) {
+            resumeLevel = level + 1;
+            store("level", resumeLevel);
+            updateLevelLabel();
+        }
         find("#level-number").textContent = "Level " + level;
         find("#level-hint").textContent = hint || "";
         gems.setAttribute("aria-label", cleared + " of " + total + " cleared");
@@ -122,8 +135,6 @@ function home() {
     play.hidden = true;
     root.classList.remove("wr-fair");
     root.classList.add("wr-at-home");
-    if (!round.timed && round.cleared === round.total) round.level++;
-    find("#levels small").textContent = round.level > 1 ? "Continue at level " + round.level : "Clear each stage";
     menu.hidden = false;
 }
 
@@ -131,7 +142,7 @@ function choose(timed) {
     menu.hidden = true;
     root.classList.remove("wr-at-home");
     play.hidden = false;
-    game = createGame(find(".wr-arena"), render, pause, timed, { level: round.level, player });
+    game = createGame(find(".wr-arena"), render, pause, timed, { level: resumeLevel, player });
     game.setSound(sound);
 }
 
