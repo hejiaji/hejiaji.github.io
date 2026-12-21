@@ -12,11 +12,11 @@ const step = 1 / 120;
 
 export function createGame(canvas, update, onPause, startTimed, { level = 1, player = characters[0] } = {}) {
     const ctx = canvas.getContext("2d");
-    const g = { height: 800, time: 0, level, player };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const g = { height: 800, time: 0, level, player, reduceMotion };
     let frame, lastFrame, elapsed, accumulator, nextWave, lastHit, lastBounce, combo;
     let input, paused, audio, nextLevel;
     let sound = true;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function tone(start, end, duration, volume = 0.08, delay = 0) {
         if (!sound || !audio) return;
@@ -45,7 +45,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
     }
 
     function spawn() {
-        g.targets = createWave(g.wave);
+        g.targets = createWave(g.wave, g.time);
         // A rebound from the previous wave can score, but can't trigger a new mine.
         g.minesArmed = false;
         g.boss = g.targets.some(t => t.kind === "boss");

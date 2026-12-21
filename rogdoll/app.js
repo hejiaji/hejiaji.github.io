@@ -99,7 +99,7 @@ function pause() {
     if (paused.open || finished.open) return;
     game.pause(true);
     find("#instructions").textContent = round.timed
-        ? "Hit reds for 100 and stars for 300. Chain hits for up to 5× points. Mines cost 200 and break your combo. Every third wave, hit the boss for 100 per strike and 1,000 on the final hit."
+        ? "Reds score 100 and stars score 300. Chain hits for up to 5× points. Mines are safe for one second. After that, only your head or torso can set them off, costing 200 points and your combo. Every third wave, boss hits score 100 and the final hit scores 1,000."
         : "Follow the level hint. A miss returns that character to the platform.";
     paused.showModal();
 }

@@ -76,13 +76,26 @@ function drawTarget(ctx, t, game) {
     const { time, scale, bounds } = game;
     const boss = t.kind === "boss";
     const mine = t.kind === "mine";
+    const warning = mine && time < t.readyAt;
     const sprite = sprites[t.kind];
     shadow(ctx, t.x, bounds.bottom - 17 * scale, t.radius, t.radius * 0.14, 0.28);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.save();
-    ctx.rotate(Math.sin(time * 1.7 + t.phase) * 0.05);
-    if (time < t.readyAt) ctx.globalAlpha = .65;
+    if (!game.reduceMotion) ctx.rotate(Math.sin(time * 1.7 + t.phase) * 0.05);
+    if (warning) {
+        const remaining = t.readyAt - time;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.radius * 1.45, -tau / 4, tau * (remaining - .25));
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#101831";
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.strokeStyle = "#ffe875";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.globalAlpha = game.reduceMotion ? .5 : .6 + .35 * Math.cos(remaining * tau * 2);
+    } else if (time < t.readyAt) ctx.globalAlpha = .65;
     if (sprite.naturalWidth) {
         const s = t.radius / (boss ? 68 : 54);
         if (boss) ctx.drawImage(sprite, -100 * s, -100 * s, 200 * s, 200 * s);
@@ -91,14 +104,14 @@ function drawTarget(ctx, t, game) {
     ctx.restore();
 
     const fontSize = Math.max(19, 23 * scale);
-    const label = t.value > 0 ? "+" + t.value : String(t.value);
-    ctx.translate(0, t.radius * (mine ? 1.32 : 1.16) + fontSize * .56);
+    const label = warning ? "SAFE" : t.value > 0 ? "+" + t.value : String(t.value);
+    ctx.translate(0, t.radius * (mine ? 1.58 : 1.16) + fontSize * .56);
     ctx.font = fontSize + 'px "Whip NS", sans-serif';
     ctx.textAlign = "center";
     ctx.lineJoin = "round";
     ctx.lineWidth = fontSize * .29;
     ctx.strokeStyle = "#101831";
-    ctx.fillStyle = mine ? "#ff887d" : t.kind === "red" ? "white" : "#ffe150";
+    ctx.fillStyle = mine && !warning ? "#ff887d" : t.kind === "red" ? "white" : "#ffe150";
     ctx.strokeText(label, 0, fontSize * .33);
     ctx.fillText(label, 0, fontSize * .33);
     if (boss) {
