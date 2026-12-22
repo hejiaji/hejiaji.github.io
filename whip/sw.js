@@ -1,5 +1,5 @@
 // Bump the version on each release, and list any new game files below.
-const version = "6";
+const version = "7";
 const prefix = "whip-ns-";
 const cacheName = prefix + version;
 const scope = self.registration.scope;

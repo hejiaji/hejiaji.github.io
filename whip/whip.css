@@ -4,6 +4,11 @@
     font-display: swap;
 }
 
+html, body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+}
 .wr-game {
     --ink: #0d1531;
     --gold: #ffdb37;
@@ -21,6 +26,8 @@
     font: 400 1rem/1.15 "Whip NS", sans-serif;
     -webkit-user-select: none;
     user-select: none;
+    touch-action: none;
+    -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
 }
 .wr-game * { box-sizing: border-box; }
@@ -28,7 +35,7 @@
     font: inherit;
     color: inherit;
     cursor: pointer;
-    touch-action: manipulation;
+    touch-action: none;
     transition: filter 0.13s, translate 0.13s;
 }
 .wr-game button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
@@ -36,10 +43,12 @@
 @media (hover: hover) {
     .wr-game button:hover { filter: brightness(1.18); translate: 0 -2px; }
 }
-#play {
-    touch-action: none;
-    -webkit-touch-callout: none;
+/* A short screen can require scrolling a dialog, including over its buttons. */
+.wr-game dialog {
+    overflow-y: auto;
 }
+.wr-game dialog, .wr-game dialog button { touch-action: pan-y; }
+#play { touch-action: none; }
 .wr-arena {
     display: block;
     width: 100%;

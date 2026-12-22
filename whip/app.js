@@ -40,16 +40,45 @@ function toggleSound() {
 }
 soundButton.addEventListener("click", toggleSound);
 
-// The arena uses pointer events. Suppress Safari's pinch and double-tap
-// gestures there, but leave single taps on controls and dialog scrolling alone.
-function preventPlayZoom(event) {
-    if (!event.cancelable || event.target.closest("dialog")) return;
-    if (!event.touches || event.target === arena || event.touches.length > 1) {
-        event.preventDefault();
-    }
+// Safari can ignore the viewport scale limits. Catch gestures even when the
+// two fingers land on different controls or on a modal backdrop.
+const capture = { capture: true, passive: false };
+function preventZoom(event) {
+    if (event.cancelable) event.preventDefault();
 }
-for (const type of ["touchstart", "touchmove", "touchend", "gesturestart", "gesturechange"]) {
-    play.addEventListener(type, preventPlayZoom, { passive: false });
+for (const type of ["gesturestart", "gesturechange", "gestureend", "dblclick"]) {
+    window.addEventListener(type, preventZoom, capture);
+}
+window.addEventListener("wheel", event => {
+    if (event.ctrlKey) preventZoom(event); // Trackpad pinch
+}, capture);
+
+let lastTap;
+function handleTouch(event) {
+    const ended = event.type === "touchend" ? event.changedTouches : null;
+    const fingers = event.touches.length + (ended?.length || 0);
+    if (event.target === arena || fingers > 1 || (event.scale && event.scale !== 1)) {
+        lastTap = null;
+        preventZoom(event);
+        return;
+    }
+    if (event.type === "touchmove") lastTap = null;
+    if (!ended) return;
+    // Keep native button clicks, including rapid taps on outfit arrows.
+    // CSS disables double-tap zoom on controls. Guard other surfaces here too.
+    const touch = ended[0];
+    if (!touch || event.target.closest?.("button")) {
+        lastTap = null;
+        return;
+    }
+    const { clientX: x, clientY: y } = touch;
+    if (lastTap && event.timeStamp - lastTap.time < 350 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40) {
+        preventZoom(event);
+    }
+    lastTap = { x, y, time: event.timeStamp };
+}
+for (const type of ["touchstart", "touchmove", "touchend"]) {
+    window.addEventListener(type, handleTouch, capture);
 }
 
 function outfitCount() {
