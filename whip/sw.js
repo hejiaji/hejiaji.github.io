@@ -1,5 +1,5 @@
 // Bump the version on each release, and list any new game files below.
-const version = "7";
+const version = "8";
 const prefix = "whip-ns-";
 const cacheName = prefix + version;
 const scope = self.registration.scope;
@@ -26,7 +26,6 @@ self.addEventListener("install", event => {
     event.waitUntil(saveGame());
 });
 
-// Let the previous game close naturally before switching versions.
 self.addEventListener("activate", event => {
     event.waitUntil((async () => {
         const names = await caches.keys();
@@ -49,6 +48,11 @@ self.addEventListener("fetch", event => {
 });
 
 self.addEventListener("message", event => {
+    // Only a game at the main menu asks a fully installed update to take over.
+    if (event.data === "whip:activate") {
+        event.waitUntil(self.skipWaiting());
+        return;
+    }
     if (event.data !== "whip:check") return;
     event.waitUntil((async () => {
         try {
@@ -56,9 +60,9 @@ self.addEventListener("message", event => {
             const saved = new Set((await cache.keys()).map(request => request.url));
             // Storage can be reclaimed separately from the worker registration.
             if (Array.from(files).some(url => !saved.has(url))) await saveGame();
-            event.source.postMessage("whip:ready");
+            event.source.postMessage({ type: "whip:ready", version });
         } catch {
-            event.source.postMessage("whip:unavailable");
+            event.source.postMessage({ type: "whip:unavailable", version });
         }
     })());
 });

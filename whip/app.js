@@ -204,6 +204,7 @@ function home() {
     hub.refresh();
     root.classList.add("wr-at-home");
     menu.hidden = false;
+    menu.dispatchEvent(new Event("whip:home"));
 }
 
 function choose(timed, level = 1) {
