@@ -1,0 +1,17 @@
+/* Leave room for a seventh carriage while keeping the wheels on the rails. */
+#game #railway.with-cat { height: min(13.8vw, 18.6dvh); }
+#game #railway.with-cat[data-size="5"] { height: min(15.5vw, 18.6dvh); }
+.passenger { position: relative; height: 100%; aspect-ratio: 180/172; }
+.passenger > svg, .engine svg { width: 100%; height: 100%; }
+.pet-seat {
+    position: absolute;
+    display: block;
+    left: 0;
+    bottom: 28%;
+    width: 100%;
+    height: 78%;
+    border-radius: 50%;
+}
+button.pet-seat { pointer-events: auto; min-height: 44px; }
+.thrust { transform-origin: 27% 33%; animation: jet .32s ease-in-out infinite alternate; }
+@keyframes jet { to { transform: scale(.67, .8); } }

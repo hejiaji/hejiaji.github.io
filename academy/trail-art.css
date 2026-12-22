@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: no-preference) {
+    .trail-glint { animation: trail-glint 1.7s ease-in-out infinite; }
+    @keyframes trail-glint {
+        0%, 65%, 100% { opacity: .28; }
+        80% { opacity: 1; }
+    }
+}

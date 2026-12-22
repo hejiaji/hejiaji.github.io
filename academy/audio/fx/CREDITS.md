@@ -30,3 +30,13 @@ Paths in [the original sample library](https://github.com/sgossner/VSCO-2-CE/tre
 - `Strings/Solo Violin/Pizz/LLVln_Pizz_C4_p_RR1.wav`
 - `Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr1.wav`
 - `Woodwinds/Flute/stac/LDFlute_stac_E4_v2_rr1.wav`
+
+## Character voices
+
+The character reactions and turn announcements were synthesized locally with [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M) in [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html). They use speaker 47 for `giggle`, `laugh`, `sneeze` and `me`, speaker 48 for `wo`, and speaker 3 for `turn0` and `turn1`. The clips are trimmed, levelled and saved as mono, 16-bit, 24 kHz WAV files. The playful voices use pitch adjustments. The laugh and sneeze include synthesized breath noise.
+
+The original `purr` and `ukulele` cues were synthesized locally with modulated harmonics and filtered noise for the Ragdoll and a plucked-string chord progression for Jeremy.
+
+## Platform game
+
+The original `jump`, `spring`, `star` and `fish` effects were synthesized locally with pitch sweeps, damped harmonics and filtered noise. Each is a mono, 16-bit, 24 kHz WAV file.

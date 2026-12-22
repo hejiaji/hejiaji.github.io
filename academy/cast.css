@@ -1,0 +1,15 @@
+#cast.playable canvas {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+}
+#cast.playable canvas:focus-visible {
+    outline: 4px dashed #fffde7;
+    outline-offset: -1em;
+    border-radius: 45%;
+}
+#cast.dragging { z-index: 2; }
+#cast.dragging canvas:active { cursor: grabbing; }
+#cast canvas[data-turn="true"] {
+    filter: drop-shadow(0 0 .4em #fffce1) drop-shadow(0 0 .85em #ffcf2e);
+}

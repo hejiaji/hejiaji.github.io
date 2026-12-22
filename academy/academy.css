@@ -84,7 +84,15 @@ h1 { width: 100%; height: 35%; display: flex; justify-content: center; align-ite
 #station { gap: .45em; font-size: max(16px, 2.03em); padding: 0 .7em 0 .45em; }
 #station span, #trip span:last-child { color: #1164ad; }
 #station .map { width: 1.5em; height: 1.5em; }
-#modes { position: absolute; width: 100%; height: 50%; bottom: 0; display: grid; grid-template: .9fr 1fr 1fr / repeat(2, 1fr); gap: 1.7em 1.75em; }
+#modes {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    bottom: 0;
+    display: grid;
+    grid-template: 1.16fr .84fr 1.08fr / repeat(6, minmax(0, 1fr));
+    gap: 1.42em 1.3em;
+}
 .tile {
     --top: #ffed7f;
     --base: #ffbf28;
@@ -103,19 +111,52 @@ h1 { width: 100%; height: 35%; display: flex; justify-content: center; align-ite
     --top: #e6d8ff;
     --base: #b795ff;
     --edge: #8352d9;
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: center;
-    gap: 1em;
-    padding: 0;
 }
-#modes .learn .symbol { width: 14%; height: 94%; }
-#modes .learn .speaker { font-size: 2.1em; color: #553292; }
-#modes .tile { min-height: 0; justify-content: flex-start; padding-left: 4%; gap: .62em; }
-#modes span { font-size: 2.45em; text-shadow: 0 .052em #fff6; }
-.symbol { width: 29%; height: 90%; filter: drop-shadow(0 .16em .025em #35275435); }
-#modes small { position: absolute; right: -.56em; top: -.68em; padding: .16em .3em; border-radius: 2em; background: #fffce8; color: #0e7692; box-shadow: 0 .18em .16em #19385836; font-size: 1.5em; }
+#modes .tile {
+    grid-column: span 2;
+    min-height: 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: .14em;
+    border-width: clamp(2px, .34em, 7px);
+}
+#modes span { font-size: max(12px, 2.04em); line-height: 1; text-shadow: 0 .052em #fff6; white-space: nowrap; }
+#modes .symbol { width: 50%; height: 54%; min-height: 0; filter: drop-shadow(0 .16em .025em #35275435); }
+#modes :is(.learn, .find) { grid-column: span 3; flex-direction: row; gap: .68em; }
+#modes :is(.learn, .find) span { font-size: max(13px, 2.48em); }
+#modes :is(.learn, .find) .symbol { width: 26%; height: 86%; }
+#modes small { position: absolute; right: -.38em; top: -.46em; padding: .16em .3em; border-radius: 2em; background: #fffce8; color: #0e7692; box-shadow: 0 .18em .16em #19385836; font-size: max(11px, 1.5em); }
 #modes small .icon { color: #109869; }
+
+#modes .run-banner {
+    --edge: #342797;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template: minmax(0, 1fr) / 26% minmax(0, 1fr) 17%;
+    place-items: center;
+    padding-inline: 2.5%;
+    color: white;
+    background:
+        radial-gradient(circle at 26% 75%, #adfaff .17em, transparent .2em),
+        radial-gradient(circle at 95% 20%, #fffcbd .14em, transparent .17em),
+        radial-gradient(ellipse 36% 165% at 10% 0%, #28defd, transparent),
+        linear-gradient(115deg, #167edd, #414ddf 54%, #854dee);
+}
+#modes .run-banner::before, #modes .run-banner::after {
+    content: '';
+    position: absolute;
+    width: 3.6%;
+    aspect-ratio: .82;
+    clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+    background: #fff59a;
+    left: 4%;
+    top: 17%;
+}
+#modes .run-banner::after { left: 79%; top: 56%; width: 2.9%; background: #a1ffff; }
+#modes .run-banner .runner-cat { height: 109%; width: 100%; filter: drop-shadow(0 .28em .07em #21205c80); }
+#modes .run-banner span { color: #fff; font-size: min(3.48em, 5.45dvh); text-shadow: 0 .08em #242084; }
+#modes .run-banner b { display: block; margin-top: .13em; font-size: .6em; color: #ffed79; }
+#modes .play-run { height: 72%; width: 86%; filter: drop-shadow(0 .26em #2b186b80); }
 
 /* The same alphabet is available at every station. */
 [data-page="learn"] #silas { left: 11.5%; }
@@ -286,11 +327,7 @@ dialog [aria-pressed=true] { outline: .17em solid #2a84ee; }
     #lobby { top: 5%; }
     h1 { width: 131%; }
     #station { font-size: 2.62em; }
-    #modes .tile { flex-direction: column; justify-content: center; gap: .12em; padding: .5em 0; }
-    #modes .symbol { width: 40%; height: 59%; }
-    #modes span { font-size: 2.98em; }
     #modes { height: 51%; }
-    #modes small { font-size: 2em; }
     #lesson { width: 51%; }
     #options { height: 17em; }
     #prompt { flex-direction: column; padding: 1em 6em; }
@@ -311,12 +348,8 @@ dialog [aria-pressed=true] { outline: .17em solid #2a84ee; }
     h1 { position: absolute; width: 89%; top: 6%; height: 22%; }
     [data-page="home"] #cast canvas { bottom: 50%; height: 25%; }
     #station { position: absolute; top: 32%; font-size: 3.6em; }
-    #modes { bottom: 19%; height: 30%; gap: 2em; }
-    #modes .learn .speaker { font-size: 3.75em; }
-    #modes .tile { flex-direction: row; justify-content: flex-start; padding: 0 0 0 4%; gap: .9em; border-radius: 3.2em; }
-    #modes span { font-size: 4.55em; white-space: nowrap; }
-    #modes .symbol { width: 29%; height: 90%; }
-    #modes small { font-size: 2.78em; }
+    #modes { top: 51%; bottom: max(16%, 22.8vw); height: auto; font-size: min(1.83em, 1.46dvh); }
+    #modes .run-banner span { font-size: min(3.48em, 4.55dvh); }
     [data-page="learn"] #cast canvas { bottom: 66%; height: 23%; }
     [data-page="learn"] #silas { left: 13.5%; }
     [data-page="learn"] #nolan { right: 13.5%; }
@@ -360,15 +393,10 @@ dialog [aria-pressed=true] { outline: .17em solid #2a84ee; }
     #cast canvas { bottom: 39%; height: 25%; }
     #silas { left: 26%; }
     #nolan { right: 26%; }
-    #modes { top: 54%; height: auto; bottom: max(12%, 25vw); gap: 2.7em 2.8em; }
+    #modes { top: 54%; bottom: max(12%, 25vw); font-size: 1.96em; }
     [data-page="home"] #cast canvas { bottom: 47%; height: 20%; }
     [data-page="home"] #silas { left: 18%; }
     [data-page="home"] #nolan { right: 18%; }
-    #modes .learn .speaker { font-size: 4.45em; }
-    #modes .tile { min-height: 0; flex-direction: column; gap: .32em; justify-content: center; padding-left: 0; }
-    #modes .symbol { width: 41%; height: 59%; min-height: 0; }
-    #modes span { font-size: 5.3em; }
-    #modes small { font-size: 3.6em; }
     #learn { inset: max(11%, 68px) 4% 14%; }
     [data-page="learn"] #cast canvas { height: min(21%, 42vw); bottom: 66%; }
     .example { width: 48%; height: 28%; }
@@ -418,9 +446,8 @@ dialog [aria-pressed=true] { outline: .17em solid #2a84ee; }
     header .pill, #trip { font-size: clamp(15px, 4.2dvh, 17px); }
     #learn .example { margin-right: 14%; }
     #station { height: 2.18em; font-size: max(13px, 2.3em); }
-    #modes { height: 48%; }
+    #modes { height: 48%; gap: 1.15em; }
     #lobby { top: 0; height: 74%; }
-    #modes small { font-size: 2em; }
     #lesson { top: 18%; }
     #finish { top: 48%; }
 }

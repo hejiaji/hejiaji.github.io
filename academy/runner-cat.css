@@ -1,0 +1,138 @@
+.runner-cat { display: block; width: 100%; height: 100%; overflow: visible; }
+.runner-cat :is(.rc-tail, .rc-head, .rc-eye, .rc-ear, .rc-upper, .rc-lower, .rc-paw, .rc-ribbon) {
+    transform-origin: 0 0;
+}
+.runner-cat .rc-tail { animation: rc-swish 2.6s ease-in-out infinite; }
+.runner-cat .rc-ear { animation: rc-twitch 4.8s ease-in-out infinite; }
+.runner-cat .rc-ear.rc-far { animation-delay: -.18s; }
+.runner-cat .rc-eye { animation: rc-blink 4.4s infinite; }
+.runner-cat .rc-head { animation: rc-look 4.8s ease-in-out infinite; }
+.runner-cat .rc-ribbon { animation: rc-flutter 2s ease-in-out infinite; }
+.runner-cat .rc-upper { transform: rotate(var(--upper, 38deg)); }
+.runner-cat .rc-lower { transform: rotate(var(--lower, -76deg)); }
+.runner-cat .rc-paw { transform: rotate(var(--paw, 38deg)); }
+.runner-cat .rc-front.rc-far { --upper: 29deg; --lower: -74deg; --paw: 45deg; }
+.runner-cat .rc-hind.rc-far { --upper: 46deg; --lower: -74deg; --paw: 28deg; }
+
+@keyframes rc-look {
+    0%, 18%, 55%, 100% { transform: none; }
+    35% { transform: translateY(-2px) rotate(-5deg); }
+    77% { transform: translateY(1px) rotate(3deg); }
+}
+@keyframes rc-twitch {
+    0%, 27%, 35%, 41%, 100% { transform: none; }
+    31%, 38% { transform: rotate(-12deg); }
+}
+@keyframes rc-blink {
+    0%, 46%, 50%, 79%, 83%, 100% { transform: scaleY(1); }
+    48%, 81% { transform: scaleY(.07); }
+}
+@keyframes rc-swish {
+    0%, 100% { transform: rotate(-13deg); }
+    50% { transform: rotate(17deg); }
+}
+@keyframes rc-flutter {
+    0%, 100% { transform: rotate(-7deg); }
+    50% { transform: rotate(11deg); }
+}
+
+/* At 280 units/s the paw travels 50.4 SVG units back during its 90ms
+   ground contact. The rear legs play the mirrored arc in reverse. */
+.runner-cat[data-pose="run"] .rc-front.rc-near { --lead: -324ms; }
+.runner-cat[data-pose="run"] .rc-hind { --direction: reverse; --lead: -90ms; }
+.runner-cat[data-pose="run"] .rc-hind.rc-near { --lead: -54ms; }
+.runner-cat[data-pose="run"] :is(.rc-upper, .rc-lower, .rc-paw) {
+    animation: 360ms linear var(--lead, 0ms) infinite var(--direction, normal);
+}
+.runner-cat[data-pose="run"] .rc-upper { animation-name: rc-stride; }
+.runner-cat[data-pose="run"] .rc-lower { animation-name: rc-bend; }
+.runner-cat[data-pose="run"] .rc-paw { animation-name: rc-pad; }
+.runner-cat[data-pose="run"] :is(.rc-body, .rc-head) { animation: rc-bound 180ms ease-in-out infinite; }
+.runner-cat[data-pose="run"] .rc-tail { animation: rc-stream 360ms ease-in-out infinite; }
+.runner-cat[data-pose="run"] .rc-ribbon { animation-duration: 280ms; }
+.runner-cat[data-pose="run"] .rc-ear { animation: rc-flick 180ms ease-in-out infinite; }
+
+@keyframes rc-stride {
+    0%, 100% { transform: rotate(-9deg); }
+    6.25% { transform: rotate(17deg); }
+    12.5% { transform: rotate(38deg); }
+    18.75% { transform: rotate(52deg); }
+    25% { transform: rotate(54deg); }
+    31.25% { transform: rotate(64deg); }
+    37.5% { transform: rotate(84deg); }
+    50% { transform: rotate(85deg); }
+    62.5% { transform: rotate(29deg); }
+    75% { transform: rotate(-9deg); }
+    87.5%, 93.75% { transform: rotate(-28deg); }
+}
+@keyframes rc-bend {
+    0%, 25%, 100% { transform: rotate(-45deg); }
+    6.25%, 18.75% { transform: rotate(-69deg); }
+    12.5% { transform: rotate(-76deg); }
+    31.25% { transform: rotate(-40deg); }
+    37.5% { transform: rotate(-73deg); }
+    50% { transform: rotate(-122deg); }
+    62.5% { transform: rotate(-112deg); }
+    75% { transform: rotate(-78deg); }
+    87.5% { transform: rotate(-44deg); }
+    93.75% { transform: rotate(-30deg); }
+}
+@keyframes rc-pad {
+    0%, 100% { transform: rotate(54deg); }
+    6.25% { transform: rotate(52deg); }
+    12.5% { transform: rotate(38deg); }
+    18.75% { transform: rotate(17deg); }
+    25% { transform: rotate(-9deg); }
+    31.25% { transform: rotate(-6deg); }
+    37.5% { transform: rotate(14deg); }
+    50% { transform: rotate(65deg); }
+    62.5% { transform: rotate(88deg); }
+    75% { transform: rotate(80deg); }
+    87.5% { transform: rotate(63deg); }
+    93.75% { transform: rotate(52deg); }
+}
+@keyframes rc-bound {
+    0%, 100% { transform: translateY(-3px); }
+    36% { transform: translateY(2px); }
+    83% { transform: translateY(-5px); }
+}
+@keyframes rc-stream {
+    0%, 100% { transform: rotate(-38deg); }
+    50% { transform: rotate(-19deg); }
+}
+@keyframes rc-flick {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(-13deg); }
+}
+
+/* Airborne paws reach first, then tuck under the chest for landing. */
+.runner-cat .rc-frame { transform-origin: 55% 100%; }
+.runner-cat[data-pose="jump"] .rc-frame { transform: translateY(-7px) rotate(-10deg); }
+.runner-cat[data-pose="jump"] .rc-front { --upper: -38deg; --lower: -53deg; --paw: 81deg; }
+.runner-cat[data-pose="jump"] .rc-front.rc-far { --upper: 17deg; --lower: -98deg; --paw: 90deg; }
+.runner-cat[data-pose="jump"] .rc-hind { --upper: -23deg; --lower: -65deg; --paw: 71deg; }
+.runner-cat[data-pose="jump"] .rc-hind.rc-far { --upper: 5deg; --lower: -81deg; --paw: 73deg; }
+.runner-cat[data-pose="jump"] .rc-tail { animation: rc-stream 480ms infinite alternate; }
+.runner-cat[data-pose="fall"] .rc-frame { transform: translateY(-6px) rotate(7deg); }
+.runner-cat[data-pose="fall"] .rc-front { --upper: 4deg; --lower: -72deg; --paw: 79deg; }
+.runner-cat[data-pose="fall"] .rc-front.rc-far { --upper: 42deg; --lower: -119deg; --paw: 90deg; }
+.runner-cat[data-pose="fall"] .rc-hind { --upper: 43deg; --lower: -126deg; --paw: 92deg; }
+.runner-cat[data-pose="fall"] .rc-hind.rc-far { --upper: 80deg; --lower: -106deg; --paw: 24deg; }
+.runner-cat:is([data-pose="jump"],[data-pose="fall"]) .rc-head { animation: none; }
+.runner-cat:is([data-pose="jump"],[data-pose="fall"]) .rc-ribbon { animation-duration: 320ms; }
+.runner-cat[data-pose="land"] .rc-frame { animation: rc-squash 150ms ease-out; }
+.runner-cat[data-pose="cheer"] .rc-frame { animation: rc-hop 540ms ease-in-out infinite; }
+.runner-cat[data-pose="cheer"] .rc-front.rc-near { --upper: -45deg; --lower: -79deg; --paw: 94deg; }
+.runner-cat[data-pose="cheer"] .rc-tail { animation-duration: 600ms; }
+@keyframes rc-squash {
+    30% { transform: scale(1.08,.84); }
+    75% { transform: scale(.97,1.04); }
+}
+@keyframes rc-hop {
+    0%, 100% { transform: none; }
+    16% { transform: scale(1.05,.93); }
+    52% { transform: translateY(-13px) rotate(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .runner-cat * { animation: none !important; }
+}
