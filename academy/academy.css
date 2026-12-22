@@ -29,6 +29,17 @@ svg, img { display: block; }
 .icon.down, .icon.arrow { width: .88em; height: .88em; }
 #game, #landscape, #stage, #cast, #railway, #confetti { position: absolute; inset: 0; }
 #game { height: 100dvh; overflow: hidden; isolation: isolate; }
+.academy-version {
+    position: absolute;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(5px, env(safe-area-inset-bottom));
+    padding: .18em .55em;
+    border-radius: 1em;
+    background: #10274bc9;
+    color: white;
+    font: 600 clamp(10px, 1.2vw, 14px)/1.2 monospace;
+    pointer-events: none;
+}
 :root, #game, button { touch-action: none; }
 dialog, dialog button { touch-action: pan-y; }
 #landscape { background: url(forest.svg) center / cover; z-index: -2; }
