@@ -28,7 +28,9 @@ svg, img { display: block; }
 .icon { width: 1.18em; height: 1.18em; flex-shrink: 0; }
 .icon.down, .icon.arrow { width: .88em; height: .88em; }
 #game, #landscape, #stage, #cast, #railway, #confetti { position: absolute; inset: 0; }
-#game { height: 100dvh; overflow: hidden; isolation: isolate; touch-action: manipulation; }
+#game { height: 100dvh; overflow: hidden; isolation: isolate; }
+:root, #game, button { touch-action: none; }
+dialog, dialog button { touch-action: pan-y; }
 #landscape { background: url(forest.svg) center / cover; z-index: -2; }
 #stage {
     margin: auto;

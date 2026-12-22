@@ -14,7 +14,7 @@
 #game[data-zone="4"] { --grass: #fe9bcd; --lip: #dd4e8d; --rim: #843560; --soil: #7664b8; }
 #game[data-zone="5"] { --grass: #fff; --lip: #e4f5ff; --rim: #5c83c8; --soil: #765bd7; }
 .run-sky { position: absolute; inset: 0 -25% 0 0; background: center bottom / cover; z-index: -2; }
-.run-field { position: absolute; inset: 0; cursor: pointer; overflow: hidden; }
+.run-field { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .run-scene { position: absolute; transform-origin: 0 0; width: 0; height: 0; }
 .run-scene > div { position: absolute; bottom: 0; }
 .run-scene .run-path {
@@ -71,6 +71,8 @@
 }
 .run-letter {
     position: absolute;
+    display: grid;
+    place-items: center;
     left: -36px;
     bottom: 23px;
     width: 72px;
@@ -83,7 +85,7 @@
     text-shadow: 0 2px white;
     box-shadow: 0 5px #2583c7, 0 9px 7px #1e225655;
 }
-.run-letter:enabled {
+.run-letter.next {
     color: #793121;
     background: linear-gradient(#fff783, #ffbe29);
     box-shadow: 0 5px #d37816, 0 8px 6px #7b382f55, 0 0 18px 7px #fff79c;
@@ -92,12 +94,13 @@
 .run-scene .icon.down {
     position: absolute;
     top: -51px;
+    left: calc(50% - 25px);
     width: 50px;
     height: 50px;
     color: #ffbc22;
     filter: drop-shadow(0 3px #8a400c) drop-shadow(0 0 3px #fff);
 }
-.run-gate .goal { position: absolute; inset: 0; width: 100%; animation: letter-bob .8s ease-in-out infinite alternate; }
+.run-gate .icon.down { animation: letter-bob .8s ease-in-out infinite alternate; }
 @keyframes letter-bob { to { transform: translateY(-7px); } }
 
 .run-bar, .run-pad {
@@ -157,15 +160,15 @@
     font-size: clamp(16px, min(3.4vw, 4dvh), 42px);
 }
 .run-pad button {
-    height: 2.65em;
+    height: clamp(48px, 3.2em, 13dvh);
     border-radius: .78em;
     border-width: .15em;
     gap: .27em;
     box-shadow: inset 0 .13em #fff6, 0 .2em var(--edge), 0 .33em .16em #30154561;
 }
 .run-pad button:active { transform: translateY(.12em); box-shadow: 0 .08em var(--edge); }
-.run-pad button.pair { width: 2.95em; }
-.run-pad button.pair svg { width: 1.59em; height: 1.59em; }
+.run-pad button.pair { width: min(23%, max(5.1em, 13vw)); }
+.run-pad button.pair svg { width: 53%; height: 61%; }
 .run-pad button:first-child svg { transform: rotate(180deg); }
 .run-pad button:last-child { padding-inline: .8em; margin-left: auto; }
 .run-pad button:last-child svg { transform: rotate(-90deg); }
