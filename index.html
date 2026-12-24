@@ -1,413 +1,201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Jeremy He — Full-stack Developer based in Sydney, Australia.">
-    <meta name="google-site-verification" content="xBT4GhYoi5qRD5tr338pgPM5OWHHIDR6mNg1a3euekI" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Jeremy He — Full-stack developer based in Sydney, Australia. Experience and contact details.">
+    <meta name="google-site-verification" content="xBT4GhYoi5qRD5tr338pgPM5OWHHIDR6mNg1a3euekI">
+    <meta name="theme-color" content="#fbf6e9">
     <link rel="shortcut icon" href="/img/favicon.ico">
     <title>Jeremy He</title>
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        :root {
-            --bg: #f9f9f7;
-            --text: #1a1a1a;
-            --muted: #888;
-            --accent: #2563eb;
-            --border: #e5e5e5;
-            --card-bg: #fff;
-            --toggle-bg: #e5e5e5;
-            --toggle-text: #555;
-        }
-
-        :root[data-theme="dark"] {
-            --bg: #111110;
-            --text: #e8e8e6;
-            --muted: #666;
-            --accent: #60a5fa;
-            --border: #2a2a28;
-            --card-bg: #1c1c1a;
-            --toggle-bg: #2a2a28;
-            --toggle-text: #999;
-        }
-
-        html {
-            font-size: 16px;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.7;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        /* ── Layout ── */
-        main {
-            flex: 1;
-            max-width: 640px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 48px 24px 32px;
-        }
-
-        /* ── Avatar ── */
-        .avatar {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-bottom: 20px;
-            display: block;
-            filter: grayscale(10%);
-        }
-
-        /* ── Name & tagline ── */
-        h1 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 4px;
-        }
-
-        .tagline {
-            color: var(--muted);
-            font-size: 0.9rem;
-            margin-bottom: 28px;
-            font-style: italic;
-        }
-
-        /* ── Section ── */
-        section {
-            margin-bottom: 28px;
-        }
-
-        section h2 {
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 10px;
-        }
-
-        /* ── Bio list ── */
-        .bio {
-            list-style: none;
-            font-size: 0.93rem;
-        }
-
-        .bio li {
-            padding: 4px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .bio li:last-child {
-            border-bottom: none;
-        }
-
-        /* ── Experience / timeline ── */
-        .experience {
-            list-style: none;
-        }
-
-        .experience li {
-            display: flex;
-            gap: 16px;
-            padding: 5px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.93rem;
-            align-items: baseline;
-        }
-
-        .experience li:last-child {
-            border-bottom: none;
-        }
-
-        .experience .company {
-            font-weight: 600;
-            flex: 0 0 140px;
-        }
-
-        .experience .role {
-            color: var(--muted);
-            font-size: 0.88rem;
-        }
-
-        /* ── Links ── */
-        .links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .links a {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text);
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 16px;
-            transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, background 0.2s;
-        }
-
-        .links a:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
-        }
-
-        .links a svg {
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
-        }
-
-        /* ── Controls bar ── */
-        .controls {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 8px;
-            max-width: 640px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 14px 24px 0;
-        }
-
-        .ctrl-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--toggle-bg);
-            color: var(--toggle-text);
-            border: none;
-            border-radius: 6px;
-            padding: 5px 11px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-            font-family: inherit;
-            letter-spacing: 0.01em;
-        }
-
-        .ctrl-btn:hover {
-            color: var(--text);
-        }
-
-        .ctrl-btn svg {
-            width: 14px;
-            height: 14px;
-            flex-shrink: 0;
-        }
-
-        /* ── Footer ── */
-        footer {
-            text-align: center;
-            padding: 20px 24px;
-            font-size: 0.8rem;
-            color: var(--muted);
-            border-top: 1px solid var(--border);
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 480px) {
-            main {
-                padding: 32px 20px 32px;
-            }
-            .experience li {
-                flex-direction: column;
-                gap: 2px;
-            }
-            .experience .company {
-                flex: none;
-            }
-        }
-    </style>
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        } catch { /* Use the daytime palette when storage is unavailable. */ }
+    </script>
+    <link rel="preload" href="/fonts/home/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/home/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/img/home/coastline.webp" as="image">
+    <link rel="stylesheet" href="/css/coastline.css">
+    <script type="module" src="/js/coastline.js"></script>
 </head>
 <body>
-
-<!-- Controls -->
-<div class="controls">
-    <button class="ctrl-btn" id="langBtn" onclick="toggleLang()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-        </svg>
-        <span id="langLabel">中文</span>
-    </button>
-    <a href="/mac/" class="ctrl-btn" style="text-decoration:none;line-height:1;box-sizing:border-box;">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.52 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-        </svg>
-        Mac
-    </a>
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <span id="themeLabel">Dark</span>
-    </button>
-</div>
-
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9.2 9.2 0 0 1-10-10A9.2 9.2 0 1 0 21 13Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="mac" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M3 14h18M9 21h6m-3-3v3"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M14 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 6"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 6v12m8-12v12"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5v14l12-7z"/></symbol>
+    <symbol id="scroll" viewBox="0 0 24 24"><path d="m5 6 7 7 7-7M5 13l7 7 7-7"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M10 0h4v6h3v3h3v1h4v4h-5v2h-3v3h-2v5h-4v-5H8v-3H5v-2H0v-4h5V8h3V5h2Z"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5Zm9 0v5h5M9 12h6m-6 4h5"/></symbol>
+    <symbol id="github" stroke="none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></symbol>
+    <symbol id="linkedin" stroke="none" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452H17.19v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.945V9h3.13v1.561h.046c.435-.824 1.497-1.694 3.082-1.694 3.296 0 3.904 2.17 3.904 4.994v6.591zM5.337 7.433a1.817 1.817 0 1 1 0-3.633 1.817 1.817 0 0 1 0 3.633zM6.969 20.452H3.7V9h3.27v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+    <symbol id="mail" stroke="currentColor" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></symbol>
+</svg>
+<a class="skip" href="#about"><span data-zh="跳到个人介绍">Skip to profile</span></a>
+<header>
+    <div class="wide bar">
+        <a class="monogram" href="#top" aria-label="Jeremy He">
+            <span class="inkmark" aria-hidden="true">JH<i>.</i></span>
+        </a>
+        <nav id="nav" aria-label="Main" data-zh-label="主导航">
+            <a href="#about"><span data-zh="关于我">About</span></a>
+            <a href="#experience"><span data-zh="工作经历">Experience</span></a>
+            <a href="#contact"><span data-zh="联系我">Contact</span></a>
+        </nav>
+        <div class="utilities">
+            <a href="/mac/" class="mac" aria-label="Mac desktop" data-zh-label="Mac 桌面"><svg aria-hidden="true"><use href="#mac"/></svg><span>Mac</span></a>
+            <span class="split"></span>
+            <button id="langBtn" type="button" aria-label="Switch to Chinese" data-zh-label="切换到英文"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="EN">中文</span></button>
+            <button id="themeBtn" type="button" aria-label="Switch to nighttime"><svg aria-hidden="true" class="sun"><use href="#sun"/></svg><svg aria-hidden="true" class="moon"><use href="#moon"/></svg></button>
+            <button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-zh-label="导航菜单"><span></span><span></span></button>
+        </div>
+    </div>
+</header>
 <main>
-
-    <img src="/img/avatar.jpg" alt="Jeremy He" class="avatar">
-
-    <h1>Jeremy He</h1>
-    <p class="tagline" data-en="Actions speak louder than words." data-zh="行动胜于言辞。">Actions speak louder than words.</p>
-
-    <!-- About -->
-    <section>
-        <h2 data-en="About" data-zh="关于我">About</h2>
-        <ul class="bio">
-            <li data-en="Full-stack developer" data-zh="全栈开发工程师">Full-stack developer</li>
-            <li data-en="Born in the 90s &nbsp;·&nbsp; Based in Sydney, Australia 🇦🇺" data-zh="90后 &nbsp;·&nbsp; 现居澳大利亚悉尼 🇦🇺">Born in the 90s &nbsp;·&nbsp; Based in Sydney, Australia 🇦🇺</li>
-            <li data-en="Into movies, sports, music &amp; travel" data-zh="喜欢电影、运动、音乐和旅行">Into movies, sports, music &amp; travel</li>
-        </ul>
+    <section id="top" class="hero" aria-label="Introduction" data-zh-label="介绍">
+        <div class="print">
+            <div class="paper">
+                <canvas id="regatta" aria-hidden="true"></canvas>
+            </div>
+            <svg class="seal" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <circle cx="50" cy="50" r="49" fill="#ffcd43"/>
+                <path id="coast-ring" d="M 50 11 A 39 39 0 1 1 49.999 11 Z"/>
+                <text fill="#102d53" font-size="10.5" font-family="Grotesk,sans-serif" font-weight="700">
+                    <textPath href="#coast-ring" textLength="243" lengthAdjust="spacing" data-zh="扬 帆 起 航 • 扬 帆 起 航 • ">SET SAIL  ✦  SET SAIL  ✦  SET SAIL  ✦  </textPath>
+                </text>
+                <g fill="#102d53">
+                    <path d="M47 25 30 55h17ZM50 28v27h20q-6-21-20-27ZM25 58h50l-8 8H32Z"/>
+                    <path d="M33 71q4 3 8 0t8 0 8 0 8 0" stroke="#102d53" fill="none" stroke-linecap="round" stroke-width="2.5"/>
+                </g>
+            </svg>
+            <button class="sky" type="button" aria-label="Send a sailboat across Sydney Harbour" data-zh-label="让帆船驶过悉尼港"></button>
+        </div>
+        <div class="wide hero-inner">
+            <div class="intro">
+                <div class="greeting">
+                    <svg aria-hidden="true" class="sunburst" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l3.5 11.5L34 6l-5.5 10.5L40 20l-11.5 3.5L34 34l-10.5-5.5L20 40l-3.5-11.5L6 34l5.5-10.5L0 20l11.5-3.5L6 6l10.5 5.5Z"/></svg>
+                    <span data-zh="你好，世界！">Hello, world!</span>
+                </div>
+                <h1>Jeremy <em>He</em><span>.</span></h1>
+                <p class="role"><span data-zh="全栈开发工程师 ·">Full-stack developer at</span> <a href="https://www.atlassian.com/" target="_blank" rel="noopener">Atlassian</a></p>
+                <div class="actions">
+                    <a class="cta" href="#about"><span data-zh="了解我">More about me</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+                    <div class="socials">
+                        <a aria-label="GitHub" href="https://github.com/hejiaji" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg></a>
+                        <a aria-label="LinkedIn" href="https://www.linkedin.com/in/hejiaji/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#linkedin"/></svg></a>
+                        <a aria-label="Email Jeremy" data-zh-label="发送邮件" href="mailto:hejiaji16888@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg></a>
+                    </div>
+                </div>
+            </div>
+            <div class="location">
+                <svg aria-hidden="true"><use href="#pin"/></svg> <span data-zh="澳大利亚，悉尼">Sydney, Australia</span>
+                <span class="clock-dot"></span>
+                <time id="clock" aria-label="Sydney time" data-zh-label="悉尼时间"></time>
+            </div>
+        </div>
+        <a href="#about" class="scroll" aria-label="Scroll down" data-zh-label="向下滚动"><svg aria-hidden="true"><use href="#scroll"/></svg></a>
+        <button class="motion" type="button" id="motion" aria-label="Pause animation"><svg aria-hidden="true" class="pause"><use href="#pause"/></svg><svg aria-hidden="true" class="play"><use href="#play"/></svg></button>
+        <canvas id="airspace" aria-hidden="true"></canvas>
+        <canvas id="tideline" aria-hidden="true"></canvas>
+        <button type="button" class="surf" aria-label="Make a dolphin jump" data-zh-label="让海豚跳起来"></button>
     </section>
 
-    <!-- Experience -->
-    <section>
-        <h2 data-en="Experience" data-zh="工作经历">Experience</h2>
-        <ul class="experience">
-            <li>
-                <span class="company">
-                    <a href="https://www.atlassian.com/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Atlassian</a>
-                </span>
-                <span class="role" data-en="Senior Engineer &nbsp;·&nbsp; Current" data-zh="高级工程师 &nbsp;·&nbsp; 在职">Senior Engineer &nbsp;·&nbsp; Current</span>
-            </li>
-            <li>
-                <span class="company">
-                    <a href="https://safetyculture.com/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">SafetyCulture</a>
-                </span>
-                <span class="role" data-en="Senior Engineer" data-zh="高级工程师">Senior Engineer</span>
-            </li>
-            <li>
-                <span class="company">
-                    <a href="https://www.thoughtworks.com/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">ThoughtWorks</a>
-                </span>
-                <span class="role" data-en="Full-stack Developer" data-zh="全栈开发工程师">Full-stack Developer</span>
-            </li>
-        </ul>
-    </section>
-
-    <!-- Links -->
-    <section>
-        <h2 data-en="Find me" data-zh="联系我">Find me</h2>
-        <div class="links">
-
-            <a href="mailto:hejiaji16888@gmail.com">
-                <!-- Email icon -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <polyline points="2,4 12,13 22,4"/>
-                </svg>
-                Email
-            </a>
-
-            <a href="https://github.com/hejiaji" target="_blank" rel="noopener">
-                <!-- GitHub icon -->
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
-                </svg>
-                GitHub
-            </a>
-
-            <a href="https://www.linkedin.com/in/hejiaji/" target="_blank" rel="noopener">
-                <!-- LinkedIn icon -->
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20.447 20.452H17.19v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.945V9h3.13v1.561h.046c.435-.824 1.497-1.694 3.082-1.694 3.296 0 3.904 2.17 3.904 4.994v6.591zM5.337 7.433a1.817 1.817 0 1 1 0-3.633 1.817 1.817 0 0 1 0 3.633zM6.969 20.452H3.7V9h3.27v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                </svg>
-                LinkedIn
-            </a>
-
-            <a href="/resume/">
-                <!-- Resume icon -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14,2 14,8 20,8"/>
-                    <line x1="8" y1="13" x2="16" y2="13"/>
-                    <line x1="8" y1="17" x2="16" y2="17"/>
-                    <line x1="10" y1="9" x2="8" y2="9"/>
-                </svg>
-                Resume
-            </a>
-
+    <section id="about" class="block narrow reveal">
+        <button type="button" class="portrait" aria-pressed="false" aria-label="Flip portrait" data-zh-label="翻转照片">
+            <span class="frame">
+                <span class="photo front"><img src="/img/avatar.jpg" alt="Jeremy He" width="1079" height="1078" loading="lazy"></span>
+                <span class="photo back"><img src="/img/home/jeremy-and-cat.webp" alt="" width="1536" height="1024" loading="lazy"></span>
+            </span>
+            <span class="flip"><svg aria-hidden="true"><use href="#flip"/></svg></span>
+            <svg aria-hidden="true" class="glint"><use href="#spark"/></svg>
+        </button>
+        <div>
+            <span class="index"><b>01</b> / <span data-zh="关于我">About me</span></span>
+            <h2><span data-zh="行动胜于言辞。">Actions speak louder than words.</span></h2>
+            <p data-zh="我是 Jeremy，90 后全栈开发工程师，现居澳大利亚悉尼。工作之余，我喜欢电影、运动、音乐和旅行。">I’m Jeremy, a full-stack developer based in Sydney, Australia. I was born in the ’90s and I love movies, sports, music and travel.</p>
+            <a class="text-link" href="/resume/"><svg aria-hidden="true"><use href="#resume"/></svg><span data-zh="查看简历">View résumé</span><svg aria-hidden="true"><use href="#out"/></svg></a>
         </div>
     </section>
 
+    <section id="experience" class="block narrow reveal">
+        <span class="index"><b>02</b> / <span data-zh="职业生涯">Career</span></span>
+        <h2><span data-zh="工作经历">Experience</span></h2>
+        <div class="jobs">
+            <details>
+                <summary>
+                    <span class="period">2021 — <span data-zh="至今">Now</span></span>
+                    <span class="company">Atlassian<i class="current"></i></span>
+                    <span data-zh="高级工程师" class="job">Senior Engineer</span>
+                    <svg aria-hidden="true"><use href="#plus"/></svg>
+                </summary>
+                <div class="detail">
+                    <span data-zh="悉尼" class="city-name">Sydney</span>
+                    <div><p data-zh="我负责 Atlassian 多款产品背后的文件存储和媒体处理服务，也主导了 PB 级数据的平台迁移。">I work on the storage and media services behind uploads and attachments across Atlassian products. I led a petabyte-scale data migration to a new platform.</p>
+                        <a href="https://www.atlassian.com/" target="_blank" rel="noopener">Atlassian <svg aria-hidden="true"><use href="#out"/></svg></a>
+                    </div>
+                </div>
+            </details>
+            <details>
+                <summary>
+                    <span class="period">2018 — 2021</span>
+                    <span class="company">SafetyCulture</span>
+                    <span data-zh="高级工程师" class="job">Senior Engineer</span>
+                    <svg aria-hidden="true"><use href="#plus"/></svg>
+                </summary>
+                <div class="detail">
+                    <span data-zh="悉尼" class="city-name">Sydney</span>
+                    <div><p data-zh="我用 Go、gRPC 和事件溯源构建核心服务，并为 React 和 TypeScript 应用引入了服务端渲染。">I built core services in Go using gRPC and event sourcing, and brought server-side rendering to a React and TypeScript app.</p>
+                        <a href="https://safetyculture.com/" target="_blank" rel="noopener">SafetyCulture <svg aria-hidden="true"><use href="#out"/></svg></a>
+                    </div>
+                </div>
+            </details>
+            <details>
+                <summary>
+                    <span class="period">2016 — 2018</span>
+                    <span class="company">ThoughtWorks</span>
+                    <span data-zh="全栈开发工程师" class="job">Full-stack Developer</span>
+                    <svg aria-hidden="true"><use href="#plus"/></svg>
+                </summary>
+                <div class="detail">
+                    <span data-zh="北京" class="city-name">Beijing</span>
+                    <div><p data-zh="我为梅赛德斯-奔驰在中国的经销商开发了安卓应用，并用 Java 和 Spring Boot 开发后端服务。">I built Android apps for Mercedes-Benz dealerships across China and developed backend services with Java and Spring Boot.</p>
+                        <a href="https://www.thoughtworks.com/" target="_blank" rel="noopener">ThoughtWorks <svg aria-hidden="true"><use href="#out"/></svg></a>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section id="contact" class="block narrow reveal">
+        <span class="index"><b>03</b> / <span data-zh="联系我">Contact</span></span>
+        <h2><span data-zh="打个招呼">Say hello</span><span>.</span></h2>
+        <div class="email">
+            <a href="mailto:hejiaji16888@gmail.com">hejiaji16888@gmail.com <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <button type="button" id="copy-email" aria-label="Copy email address" data-zh-label="复制邮箱地址"><svg aria-hidden="true" class="copy"><use href="#copy"/></svg><svg aria-hidden="true" class="tick"><use href="#tick"/></svg></button>
+            <span id="feedback" role="status"></span>
+        </div>
+        <div class="socials">
+            <a aria-label="GitHub" href="https://github.com/hejiaji" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg></a>
+            <a aria-label="LinkedIn" href="https://www.linkedin.com/in/hejiaji/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#linkedin"/></svg></a>
+            <a aria-label="Email Jeremy" data-zh-label="发送邮件" href="mailto:hejiaji16888@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg></a>
+        </div>
+    </section>
 </main>
-
 <footer>
-    &copy; <span id="yr"></span> Jeremy He &nbsp;·&nbsp; Sydney, Australia
+    <div class="narrow">
+        <small>© <span id="yr"></span> Jeremy He<span> · </span><span data-zh="澳大利亚，悉尼">Sydney, Australia</span></small>
+        <a href="#top"><span data-zh="回到顶部">Back to top</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
 </footer>
-
-<script>
-    document.getElementById('yr').textContent = new Date().getFullYear();
-
-    // ── Theme ──
-    const root = document.documentElement;
-    const themeBtn = document.getElementById('themeBtn');
-    const themeLabel = document.getElementById('themeLabel');
-    const themeIcon = document.getElementById('themeIcon');
-
-    const sunIcon = `<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="5"/>`;
-    const moonIcon = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
-
-    const savedTheme = localStorage.getItem('theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    applyTheme(savedTheme);
-
-    function applyTheme(theme) {
-        root.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-            themeIcon.innerHTML = sunIcon;
-            themeLabel.textContent = 'Light';
-        } else {
-            themeIcon.innerHTML = moonIcon;
-            themeLabel.textContent = 'Dark';
-        }
-        localStorage.setItem('theme', theme);
-    }
-
-    function toggleTheme() {
-        applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    }
-
-    // ── Language ──
-    let lang = localStorage.getItem('lang') || 'en';
-    applyLang(lang);
-
-    function applyLang(l) {
-        lang = l;
-        document.querySelectorAll('[data-en]').forEach(el => {
-            el.innerHTML = el.getAttribute('data-' + l);
-        });
-        document.getElementById('langLabel').textContent = l === 'en' ? '中文' : 'EN';
-        localStorage.setItem('lang', l);
-    }
-
-    function toggleLang() {
-        applyLang(lang === 'en' ? 'zh' : 'en');
-    }
-</script>
-
 </body>
 </html>
