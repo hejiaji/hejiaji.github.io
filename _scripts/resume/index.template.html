@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from _scripts/resume/resume.json by _scripts/resume/build.py. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf6e9">
+<meta name="description" content="$name, $role in $location. Experience, technical skills and downloadable résumé.">
+<link rel="icon" href="/img/favicon.ico">
+<title>$name · Résumé</title>
+<style>
+@font-face{font-family:Grotesk;font-weight:300 700;src:url('/fonts/home/space-grotesk.woff2') format('woff2')}
+@font-face{font-family:Fraunces;font-weight:100 900;src:url('/fonts/home/fraunces.woff2') format('woff2')}
+:root{--cream:#fbf6e9;--ink:#112d50;--muted:#425b70;--blue:#0057b5;--gold:#ffb500;--rule:#1039613b}
+*{box-sizing:border-box}
+body{margin:auto;width:min(88%,980px);background:var(--cream);color:var(--ink);font:400 16px/1.54 Grotesk,system-ui,sans-serif;padding-bottom:72px}
+p,h1,h2,h3,dl,dd,ul{margin:0}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
+header,.brand,.pdf,address{display:flex;align-items:center}
+header{background:var(--cream);justify-content:space-between;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{gap:18px;font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.14em}
+.brand a{font:780 35px/1 Fraunces,Georgia,serif;color:var(--ink);letter-spacing:-.105em;text-decoration:none}
+.brand b{color:var(--blue)}
+.pdf{gap:11px;min-height:46px;padding:10px 22px;font-size:15px;font-weight:650;background:var(--blue);color:white;border-radius:36px}
+.pdf:hover{text-decoration:none;background:#003e89}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 24%;gap:5%;align-items:center;padding:38px 0 26px}
+h1{font:595 clamp(52px,8vw,87px)/1.04 Fraunces,Georgia,serif;letter-spacing:-.076em;margin-left:-.035em}
+h1 em{display:inline-block;color:var(--blue);font-style:normal;transform:skew(-9deg);transform-origin:bottom;font-weight:540}
+h1 span{color:var(--gold);margin-left:.04em}
+.role{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;font-weight:600;font-size:clamp(18px,2.1vw,21px);letter-spacing:-.025em;margin:16px 0 12px}
+.role span{color:var(--muted);font-size:16px;font-weight:450;letter-spacing:0}
+.bio{max-width:88ch;font-size:17px;line-height:1.62;text-wrap:pretty}
+.seascape{width:100%;max-width:235px}
+@media(prefers-reduced-motion:no-preference){
+  .boat{transform-origin:115px 123px;animation:sail 6s ease-in-out infinite alternate}
+  @keyframes sail{from{transform:translate(-8px,1px) rotate(-4deg)}to{transform:translate(9px,-2px) rotate(4deg)}}
+}
+address{gap:10px 28px;font-weight:550;font-style:normal;flex-wrap:wrap;font-size:15px}
+section{margin-top:46px}
+h2{font:580 34px/1.25 Fraunces,Georgia,serif;letter-spacing:-.05em;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+article,dl{display:grid;grid-template-columns:24% 1fr;column-gap:3%}
+article{padding:26px 0 28px}
+article+article{border-top:1px solid var(--rule)}
+.when{padding-top:4px;font-size:15px;font-weight:550}
+.when span{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+h3{font-size:24px;letter-spacing:-.04em;line-height:1.25;font-weight:650}
+h3 a{color:inherit}
+.position{color:var(--blue);font-weight:550;margin-top:2px}
+ul{padding-left:1.05em;margin-top:11px}
+li+li{margin-top:5px}
+li::marker{color:var(--blue);font-size:.85em}
+section+section{margin-top:20px}
+dl{row-gap:12px;padding-top:24px}
+dt{font-weight:650}
+@media(max-width:760px){
+  body{width:90%}
+  .intro{position:relative;display:block;padding:38px 0 20px}
+  h1{font-size:clamp(36px,11.6vw,68px)}
+  .seascape{position:absolute;top:20px;right:0;width:24%;max-width:116px}
+  .role{margin-top:22px}
+  .bio{font-size:16px}
+  address{gap:10px 20px;font-size:14px}
+  article,dl{grid-template-columns:1fr}
+  .when,.when span{margin:0;padding:0;font-size:14px}
+  .when{display:flex;gap:14px;align-items:center;margin-bottom:8px;color:var(--muted)}
+  section{margin-top:34px}
+  h2{font-size:29px}
+  dl{row-gap:3px}
+  dt:not(:first-child){margin-top:12px}
+  header{padding:12px 0}
+  .pdf{font-size:14px;padding:10px 15px;gap:7px;min-height:44px}
+  .brand{gap:10px;font-size:11px}
+}
+@media(max-width:380px){.brand span{display:none}.role{display:block}.role span{display:block}}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff;font-size:10pt;width:100%;padding:0}
+  header,.seascape{display:none}
+  .intro{display:block;padding:0 0 10px}
+  h1{font-size:34pt}
+  .role,.bio,address,.when,.when span{font-size:10pt;margin:0}
+  .role{margin:10px 0 5px}
+  article,dl{grid-template-columns:25% 1fr}
+  article{padding:10px 0;break-inside:avoid}
+  .when{display:block}
+  ul,li+li{margin-top:3px}
+  h2,h3{font-size:15pt;break-after:avoid}
+  h2{padding-bottom:4px}
+  section,section+section{margin-top:16px}
+  dl{row-gap:4px;padding-top:8px;break-inside:avoid}
+  dt:not(:first-child){margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><a href="/" aria-label="$name homepage">JH<b>.</b></a><span>Résumé</span></div>
+  <a class="pdf" download="$filename" href="$filename">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    Download PDF
+  </a>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>$first <em>$last</em><span>.</span></h1>
+      <p class="role">$role <span>$location</span></p>
+      <address>$links</address>
+    </div>
+    <svg class="seascape" viewBox="0 0 220 162" aria-hidden="true">
+      <circle cx="149" cy="65" r="44" fill="#ffbb21"/>
+      <path d="M18 54q9-4 16 3 3-10 13-11M52 30q6-2 10 4 4-8 12-7" fill="none" stroke="#112d50" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 121q23-13 56-6 35 7 70-1 44-10 76 4-38 11-82 11t-120-8" fill="#95d5e0"/>
+      <g class="boat">
+        <path d="M108 32 67 102h41z" fill="#0057b5"/>
+        <path d="M114 44q29 22 40 56l-40 2z" fill="#112d50"/>
+        <path d="M113 28v10l19-6z" fill="#0057b5"/>
+        <path d="M57 107h110l-17 17H79z" fill="#112d50"/>
+        <path d="M72 112h83" stroke="#fbf6e9" stroke-width="2"/>
+      </g>
+      <path d="M17 128q20-10 48-6c44 8 58-5 91-4q26 1 45 9-27-4-51 2-41 9-78 0-29-6-55-1" fill="#247bb1"/>
+      <path d="M42 137q18-8 57-1t72-1q-23 16-72 7-32-6-57-5" fill="#112d50"/>
+      <path d="M61 148q21-2 40 3 18 4 43-1-14 10-48 4z" fill="#98cedb"/>
+    </svg>
+  </div>
+  <p class="bio">$summary</p>
+  <section>
+    <h2>Experience</h2>
+    $jobs
+  </section>
+  <section>
+    <h2>Technical skills</h2>
+    <dl>$skills</dl>
+  </section>
+</main>
+</body>
+</html>

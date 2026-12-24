@@ -1,906 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+<!-- Generated from _scripts/resume/resume.json by _scripts/resume/build.py. -->
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Jeremy He — Resume">
-    <link rel="shortcut icon" href="/img/favicon.ico">
-    <title>Resume — Jeremy He</title>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --bg: #f9f9f7;
-            --text: #1a1a1a;
-            --muted: #888;
-            --accent: #2563eb;
-            --accent2: #7c3aed;
-            --border: #e5e5e5;
-            --card-bg: #fff;
-            --toggle-bg: #e5e5e5;
-            --toggle-text: #555;
-            --timeline-dot: #2563eb;
-        }
-
-        :root[data-theme="dark"] {
-            --bg: #111110;
-            --text: #e8e8e6;
-            --muted: #666;
-            --accent: #60a5fa;
-            --accent2: #a78bfa;
-            --border: #2a2a28;
-            --card-bg: #1c1c1a;
-            --toggle-bg: #2a2a28;
-            --toggle-text: #999;
-            --timeline-dot: #60a5fa;
-        }
-
-        html { font-size: 16px; scroll-behavior: smooth; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.7;
-            transition: background 0.3s, color 0.3s;
-            overflow-x: hidden;
-        }
-
-        /* ── Controls ── */
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 16px 28px 0;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: var(--muted);
-            text-decoration: none;
-            transition: color 0.15s;
-        }
-        .back-link:hover { color: var(--accent); }
-        .back-link svg { width: 14px; height: 14px; }
-
-        .ctrl-btns { display: flex; gap: 8px; }
-
-        .ctrl-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--toggle-bg);
-            color: var(--toggle-text);
-            border: none;
-            border-radius: 6px;
-            padding: 5px 12px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-            font-family: inherit;
-        }
-        .ctrl-btn:hover { color: var(--text); }
-        .ctrl-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-        /* ── Layout ── */
-        main {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 32px 28px 80px;
-            display: grid;
-            grid-template-columns: 230px 1fr;
-            gap: 0 52px;
-        }
-
-        /* ════════════════════════
-           SIDEBAR
-        ════════════════════════ */
-        .sidebar { position: sticky; top: 24px; align-self: start; }
-
-        /* Avatar ring animation */
-        .avatar-wrap {
-            position: relative;
-            width: 88px;
-            height: 88px;
-            margin-bottom: 18px;
-            cursor: pointer;
-        }
-
-        .avatar-ring {
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            background: conic-gradient(var(--accent), var(--accent2), var(--accent));
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .avatar-wrap:hover .avatar-ring {
-            opacity: 1;
-            animation: spin 2s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .avatar-inner {
-            position: absolute;
-            inset: 3px;
-            border-radius: 50%;
-            background: var(--bg);
-            transition: background 0.3s;
-        }
-
-        .avatar {
-            position: absolute;
-            inset: 5px;
-            border-radius: 50%;
-            object-fit: cover;
-            width: calc(100% - 10px);
-            height: calc(100% - 10px);
-            transition: transform 0.3s;
-        }
-
-        .avatar-wrap:hover .avatar {
-            transform: scale(1.04);
-        }
-
-        /* Speech bubble */
-        .bubble {
-            position: absolute;
-            top: -42px;
-            left: 50%;
-            transform: translateX(-50%) scale(0.8);
-            background: var(--text);
-            color: var(--bg);
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 20px;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s, transform 0.2s;
-        }
-
-        .bubble::after {
-            content: "";
-            position: absolute;
-            bottom: -6px;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 6px solid transparent;
-            border-top-color: var(--text);
-            border-bottom: none;
-        }
-
-        .avatar-wrap:hover .bubble {
-            opacity: 1;
-            transform: translateX(-50%) scale(1);
-        }
-
-        .name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            margin-bottom: 3px;
-        }
-
-        .title-label {
-            font-size: 0.82rem;
-            color: var(--accent);
-            font-weight: 500;
-            margin-bottom: 6px;
-        }
-
-        .location-label {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-bottom: 24px;
-        }
-
-        /* Stats row */
-        .stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 24px;
-        }
-
-        /* ── Stat card + tooltip ── */
-        .stat-card {
-            position: relative;
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            text-align: center;
-            cursor: default;
-            transition: background 0.3s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-        }
-
-        .stat-card:hover {
-            border-color: var(--accent);
-            box-shadow: 0 4px 18px rgba(37,99,235,0.12);
-            transform: translateY(-2px);
-        }
-
-        .stat-card .stat-num {
-            font-size: 1.4rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: var(--accent);
-            line-height: 1;
-        }
-
-        .stat-card .stat-label {
-            font-size: 0.68rem;
-            color: var(--muted);
-            margin-top: 2px;
-            line-height: 1.3;
-        }
-
-        /* Tooltip popover */
-        .stat-tooltip {
-            position: absolute;
-            bottom: calc(100% + 10px);
-            left: 50%;
-            transform: translateX(-50%) translateY(6px);
-            background: var(--text);
-            color: var(--bg);
-            border-radius: 10px;
-            padding: 10px 14px;
-            min-width: 160px;
-            max-width: 210px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            z-index: 100;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-            white-space: nowrap;
-        }
-
-        /* Arrow */
-        .stat-tooltip::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 6px solid transparent;
-            border-top-color: var(--text);
-            border-bottom: none;
-        }
-
-        .stat-card:hover .stat-tooltip {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .stat-tooltip-title {
-            font-size: 0.6rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            opacity: 0.55;
-            margin-bottom: 6px;
-        }
-
-        .stat-tooltip-list {
-            list-style: none;
-        }
-
-        .stat-tooltip-list li {
-            font-size: 0.8rem;
-            font-weight: 500;
-            padding: 3px 0;
-            border-bottom: 1px solid rgba(128,128,128,0.2);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .stat-tooltip-list li:last-child {
-            border-bottom: none;
-        }
-
-        /* Sidebar sections */
-        .s-section { margin-bottom: 22px; }
-
-        .s-section h3 {
-            font-size: 0.63rem;
-            font-weight: 600;
-            letter-spacing: 0.13em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 10px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .s-section a {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 0.83rem;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 4px 0;
-            transition: color 0.15s, transform 0.15s;
-        }
-        .s-section a:hover { color: var(--accent); transform: translateX(2px); }
-        .s-section a svg { width: 13px; height: 13px; flex-shrink: 0; }
-
-        /* Skill bars */
-        .skill-bar-wrap { margin-bottom: 9px; }
-
-        .skill-bar-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.78rem;
-            margin-bottom: 4px;
-        }
-
-        .skill-bar-label span:last-child { color: var(--muted); font-size: 0.72rem; }
-
-        .skill-bar-bg {
-            height: 5px;
-            background: var(--border);
-            border-radius: 99px;
-            overflow: hidden;
-        }
-
-        .skill-bar-fill {
-            height: 100%;
-            border-radius: 99px;
-            background: linear-gradient(90deg, var(--accent), var(--accent2));
-            width: 0;
-            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Tags */
-        .tags { display: flex; flex-wrap: wrap; gap: 5px; }
-
-        .tag {
-            font-size: 0.72rem;
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            padding: 2px 8px;
-            color: var(--text);
-            transition: background 0.2s, border-color 0.2s, color 0.15s;
-            cursor: default;
-        }
-        .tag:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        /* ════════════════════════
-           MAIN CONTENT
-        ════════════════════════ */
-
-        /* Summary */
-        .summary-text {
-            font-size: 0.93rem;
-            line-height: 1.8;
-            color: var(--text);
-            border-left: 3px solid var(--accent);
-            padding-left: 16px;
-            margin-bottom: 0;
-        }
-
-        /* Content section */
-        .c-section { margin-bottom: 36px; }
-
-        .c-section h2 {
-            font-size: 0.63rem;
-            font-weight: 600;
-            letter-spacing: 0.13em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 20px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        /* ── Timeline ── */
-        .timeline { position: relative; padding-left: 20px; }
-
-        .timeline::before {
-            content: "";
-            position: absolute;
-            left: 4px;
-            top: 6px;
-            bottom: 6px;
-            width: 2px;
-            background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
-            border-radius: 2px;
-        }
-
-        .job {
-            position: relative;
-            margin-bottom: 28px;
-            padding: 16px 18px;
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            transition: border-color 0.2s, box-shadow 0.2s, background 0.3s;
-        }
-
-        .job:hover {
-            border-color: var(--accent);
-            box-shadow: 0 4px 24px rgba(37,99,235,0.08);
-        }
-
-        .job:last-child { margin-bottom: 0; }
-
-        /* timeline dot */
-        .job::before {
-            content: "";
-            position: absolute;
-            left: -24px;
-            top: 22px;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--timeline-dot);
-            border: 2px solid var(--bg);
-            box-shadow: 0 0 0 2px var(--timeline-dot);
-            transition: background 0.3s, box-shadow 0.3s;
-        }
-
-        .job-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-bottom: 2px;
-        }
-
-        .job-company {
-            font-weight: 700;
-            font-size: 0.97rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .job-company a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .job-badge {
-            font-size: 0.62rem;
-            font-weight: 600;
-            background: linear-gradient(90deg, var(--accent), var(--accent2));
-            color: #fff;
-            padding: 2px 7px;
-            border-radius: 99px;
-            letter-spacing: 0.05em;
-        }
-
-        .job-period {
-            font-size: 0.76rem;
-            color: var(--muted);
-            white-space: nowrap;
-        }
-
-        .job-role {
-            font-size: 0.84rem;
-            color: var(--accent);
-            font-weight: 500;
-            margin-bottom: 10px;
-        }
-
-        .job ul {
-            list-style: none;
-            font-size: 0.87rem;
-        }
-
-        .job ul li {
-            position: relative;
-            padding-left: 14px;
-            margin-bottom: 5px;
-            color: var(--text);
-            line-height: 1.6;
-        }
-
-        .job ul li::before {
-            content: "–";
-            position: absolute;
-            left: 0;
-            color: var(--muted);
-        }
-
-        /* ── Scroll-reveal ── */
-        .reveal {
-            opacity: 0;
-            transform: translateY(22px);
-            transition: opacity 0.55s ease, transform 0.55s ease;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* stagger delays */
-        .reveal:nth-child(1) { transition-delay: 0.05s; }
-        .reveal:nth-child(2) { transition-delay: 0.12s; }
-        .reveal:nth-child(3) { transition-delay: 0.19s; }
-        .reveal:nth-child(4) { transition-delay: 0.26s; }
-        .reveal:nth-child(5) { transition-delay: 0.33s; }
-
-        /* ── Print ── */
-        @media print {
-            .controls { display: none; }
-            body { background: #fff; color: #000; font-size: 13px; }
-            :root { --bg: #fff; --text: #000; --muted: #555; --border: #ddd; --accent: #1a56db; --card-bg: #f7f7f7; }
-            main { padding-top: 12px; gap: 0 28px; grid-template-columns: 200px 1fr; }
-            .avatar-ring, .avatar-inner { display: none; }
-            .avatar { position: static; width: 72px; height: 72px; border-radius: 50%; }
-            .avatar-wrap { width: 72px; height: 72px; }
-            .sidebar { position: static; }
-            .job { page-break-inside: avoid; break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
-            .job::before { display: none; }
-            .timeline::before { display: none; }
-            .timeline { padding-left: 0; }
-            .reveal { opacity: 1 !important; transform: none !important; }
-            .c-section { margin-bottom: 18px; }
-            .s-section { margin-bottom: 14px; }
-            @page { margin: 14mm 12mm; size: A4; }
-        }
-
-        @media (max-width: 640px) {
-            main { grid-template-columns: 1fr; gap: 36px 0; padding: 20px 20px 60px; }
-            .sidebar { position: static; }
-            .stats { grid-template-columns: repeat(3, 1fr); }
-            .stat-tooltip { min-width: 140px; font-size: 0.75rem; }
-            /* Disable CSS :hover on touch — JS .is-open handles it instead */
-            .stat-card:hover:not(.is-open) { transform: none; box-shadow: none; border-color: var(--border); }
-            .stat-card:hover:not(.is-open) .stat-tooltip { opacity: 0; transform: translateX(-50%) translateY(6px); }
-            /* .is-open state (JS-controlled) */
-            .stat-card.is-open {
-                border-color: var(--accent);
-                box-shadow: 0 4px 18px rgba(37,99,235,0.12);
-                transform: translateY(-2px);
-            }
-            .stat-card.is-open .stat-tooltip {
-                opacity: 1 !important;
-                transform: translateX(-50%) translateY(0) !important;
-            }
-            /* Tap hint */
-            .stat-label::after { content: ' ↑'; font-size: 0.6rem; opacity: 0.4; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf6e9">
+<meta name="description" content="Jeremy He, Senior Software Engineer in Sydney, Australia. Experience, technical skills and downloadable résumé.">
+<link rel="icon" href="/img/favicon.ico">
+<title>Jeremy He · Résumé</title>
+<style>
+@font-face{font-family:Grotesk;font-weight:300 700;src:url('/fonts/home/space-grotesk.woff2') format('woff2')}
+@font-face{font-family:Fraunces;font-weight:100 900;src:url('/fonts/home/fraunces.woff2') format('woff2')}
+:root{--cream:#fbf6e9;--ink:#112d50;--muted:#425b70;--blue:#0057b5;--gold:#ffb500;--rule:#1039613b}
+*{box-sizing:border-box}
+body{margin:auto;width:min(88%,980px);background:var(--cream);color:var(--ink);font:400 16px/1.54 Grotesk,system-ui,sans-serif;padding-bottom:72px}
+p,h1,h2,h3,dl,dd,ul{margin:0}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:5px}
+header,.brand,.pdf,address{display:flex;align-items:center}
+header{background:var(--cream);justify-content:space-between;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--rule);padding:18px 0}
+.brand{gap:18px;font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.14em}
+.brand a{font:780 35px/1 Fraunces,Georgia,serif;color:var(--ink);letter-spacing:-.105em;text-decoration:none}
+.brand b{color:var(--blue)}
+.pdf{gap:11px;min-height:46px;padding:10px 22px;font-size:15px;font-weight:650;background:var(--blue);color:white;border-radius:36px}
+.pdf:hover{text-decoration:none;background:#003e89}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 24%;gap:5%;align-items:center;padding:38px 0 26px}
+h1{font:595 clamp(52px,8vw,87px)/1.04 Fraunces,Georgia,serif;letter-spacing:-.076em;margin-left:-.035em}
+h1 em{display:inline-block;color:var(--blue);font-style:normal;transform:skew(-9deg);transform-origin:bottom;font-weight:540}
+h1 span{color:var(--gold);margin-left:.04em}
+.role{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;font-weight:600;font-size:clamp(18px,2.1vw,21px);letter-spacing:-.025em;margin:16px 0 12px}
+.role span{color:var(--muted);font-size:16px;font-weight:450;letter-spacing:0}
+.bio{max-width:88ch;font-size:17px;line-height:1.62;text-wrap:pretty}
+.seascape{width:100%;max-width:235px}
+@media(prefers-reduced-motion:no-preference){
+  .boat{transform-origin:115px 123px;animation:sail 6s ease-in-out infinite alternate}
+  @keyframes sail{from{transform:translate(-8px,1px) rotate(-4deg)}to{transform:translate(9px,-2px) rotate(4deg)}}
+}
+address{gap:10px 28px;font-weight:550;font-style:normal;flex-wrap:wrap;font-size:15px}
+section{margin-top:46px}
+h2{font:580 34px/1.25 Fraunces,Georgia,serif;letter-spacing:-.05em;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+article,dl{display:grid;grid-template-columns:24% 1fr;column-gap:3%}
+article{padding:26px 0 28px}
+article+article{border-top:1px solid var(--rule)}
+.when{padding-top:4px;font-size:15px;font-weight:550}
+.when span{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+h3{font-size:24px;letter-spacing:-.04em;line-height:1.25;font-weight:650}
+h3 a{color:inherit}
+.position{color:var(--blue);font-weight:550;margin-top:2px}
+ul{padding-left:1.05em;margin-top:11px}
+li+li{margin-top:5px}
+li::marker{color:var(--blue);font-size:.85em}
+section+section{margin-top:20px}
+dl{row-gap:12px;padding-top:24px}
+dt{font-weight:650}
+@media(max-width:760px){
+  body{width:90%}
+  .intro{position:relative;display:block;padding:38px 0 20px}
+  h1{font-size:clamp(36px,11.6vw,68px)}
+  .seascape{position:absolute;top:20px;right:0;width:24%;max-width:116px}
+  .role{margin-top:22px}
+  .bio{font-size:16px}
+  address{gap:10px 20px;font-size:14px}
+  article,dl{grid-template-columns:1fr}
+  .when,.when span{margin:0;padding:0;font-size:14px}
+  .when{display:flex;gap:14px;align-items:center;margin-bottom:8px;color:var(--muted)}
+  section{margin-top:34px}
+  h2{font-size:29px}
+  dl{row-gap:3px}
+  dt:not(:first-child){margin-top:12px}
+  header{padding:12px 0}
+  .pdf{font-size:14px;padding:10px 15px;gap:7px;min-height:44px}
+  .brand{gap:10px;font-size:11px}
+}
+@media(max-width:380px){.brand span{display:none}.role{display:block}.role span{display:block}}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff;font-size:10pt;width:100%;padding:0}
+  header,.seascape{display:none}
+  .intro{display:block;padding:0 0 10px}
+  h1{font-size:34pt}
+  .role,.bio,address,.when,.when span{font-size:10pt;margin:0}
+  .role{margin:10px 0 5px}
+  article,dl{grid-template-columns:25% 1fr}
+  article{padding:10px 0;break-inside:avoid}
+  .when{display:block}
+  ul,li+li{margin-top:3px}
+  h2,h3{font-size:15pt;break-after:avoid}
+  h2{padding-bottom:4px}
+  section,section+section{margin-top:16px}
+  dl{row-gap:4px;padding-top:8px;break-inside:avoid}
+  dt:not(:first-child){margin:0}
+}
+</style>
 </head>
 <body>
-<!-- Controls -->
-<div class="controls">
-    <a href="/" class="back-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        Back
-    </a>
-    <div class="ctrl-btns">
-        <button class="ctrl-btn" id="saveBtn" onclick="handleSave()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
-            </svg>
-            <span id="saveBtnLabel">Save PDF</span>
-        </button>
-        <button class="ctrl-btn" onclick="toggleTheme()">
-            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-            <span id="themeLabel">Dark</span>
-        </button>
-    </div>
-</div>
-
+<header>
+  <div class="brand"><a href="/" aria-label="Jeremy He homepage">JH<b>.</b></a><span>Résumé</span></div>
+  <a class="pdf" download="Jeremy-He-Resume.pdf" href="Jeremy-He-Resume.pdf">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    Download PDF
+  </a>
+</header>
 <main>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="avatar-wrap">
-            <div class="bubble">👋 What's up!</div>
-            <div class="avatar-ring"></div>
-            <div class="avatar-inner"></div>
-            <img src="/img/avatar.jpg" alt="Jeremy He" class="avatar">
-        </div>
-
-        <div class="name">Jeremy He</div>
-        <div class="title-label">Senior Software Engineer</div>
-        <div class="location-label">Sydney, Australia</div>
-
-        <div class="stats">
-
-            <!-- Years of exp -->
-            <div class="stat-card">
-                <div class="stat-num" id="yoe">0</div>
-                <div class="stat-label">Years of exp.</div>
-                <div class="stat-tooltip">
-                    <div class="stat-tooltip-title">Career timeline</div>
-                    <ul class="stat-tooltip-list">
-                        <li>🏢 Pactera · 2012</li>
-                        <li>🏢 Nagarro · 2014</li>
-                        <li>🔷 ThoughtWorks · 2016</li>
-                        <li>🛡️ SafetyCulture · 2018</li>
-                        <li>🟠 Atlassian · 2021</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Companies -->
-            <div class="stat-card">
-                <div class="stat-num" data-count="5">0</div>
-                <div class="stat-label">Companies</div>
-                <div class="stat-tooltip">
-                    <div class="stat-tooltip-title">Where I've worked</div>
-                    <ul class="stat-tooltip-list">
-                        <li>🟠 Atlassian</li>
-                        <li>🛡️ SafetyCulture</li>
-                        <li>🔷 ThoughtWorks</li>
-                        <li>🏢 Nagarro Objectiva</li>
-                        <li>🏢 Pactera</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Countries -->
-            <div class="stat-card">
-                <div class="stat-num" data-count="2">0</div>
-                <div class="stat-label">Countries</div>
-                <div class="stat-tooltip">
-                    <div class="stat-tooltip-title">Lived in</div>
-                    <ul class="stat-tooltip-list">
-                        <li>🇨🇳 China · Born &amp; raised</li>
-                        <li>🇦🇺 Australia · Since 2018</li>
-                    </ul>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="s-section">
-            <h3>Contact</h3>
-            <a href="mailto:hejiaji16888@gmail.com">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
-                hejiaji16888@gmail.com
-            </a>
-            <a href="https://hejiaji.cn" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                hejiaji.cn
-            </a>
-            <a href="https://github.com/hejiaji" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-                github.com/hejiaji
-            </a>
-            <a href="https://www.linkedin.com/in/hejiaji/" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452H17.19v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.945V9h3.13v1.561h.046c.435-.824 1.497-1.694 3.082-1.694 3.296 0 3.904 2.17 3.904 4.994v6.591zM5.337 7.433a1.817 1.817 0 1 1 0-3.633 1.817 1.817 0 0 1 0 3.633zM6.969 20.452H3.7V9h3.27v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                linkedin.com/in/hejiaji
-            </a>
-        </div>
-
-
-        <div class="s-section">
-            <h3>Frontend</h3>
-            <div class="tags"><span class="tag">React</span><span class="tag">React Native</span><span class="tag">TypeScript</span><span class="tag">AngularJS</span><span class="tag">SSR</span></div>
-        </div>
-        <div class="s-section">
-            <h3>Backend</h3>
-            <div class="tags"><span class="tag">Golang</span><span class="tag">Java</span><span class="tag">C#</span><span class="tag">Python</span><span class="tag">gRPC</span><span class="tag">Spring Boot</span></div>
-        </div>
-        <div class="s-section">
-            <h3>Infrastructure</h3>
-            <div class="tags"><span class="tag">Kubernetes</span><span class="tag">AWS</span><span class="tag">Docker</span></div>
-        </div>
-        <div class="s-section">
-            <h3>AI &amp; Data</h3>
-            <div class="tags"><span class="tag">LLM</span><span class="tag">AI Agents</span></div>
-        </div>
-        <div class="s-section">
-            <h3>Practices</h3>
-            <div class="tags"><span class="tag">Agile</span><span class="tag">TDD</span><span class="tag">Event Sourcing</span><span class="tag">Microservices</span><span class="tag">CI/CD</span><span class="tag">SLO/SLA</span></div>
-        </div>
-
-    </aside>
-
-    <!-- CONTENT -->
-    <div class="content">
-
-        <div class="c-section reveal">
-            <h2>Summary</h2>
-            <p class="summary-text">Polyglot senior engineer with extensive experience designing and delivering large-scale distributed systems. Specialises in backend architecture — from high-throughput data platforms and event-driven microservices to petabyte-scale storage infrastructure — while remaining fluent across the full stack with React and TypeScript. Proven track record of leading complex, high-impact migrations and platform re-architectures with zero data loss and minimal disruption. Defines and drives reliability engineering practices including SLO/SLA design, capacity planning, and performance optimisation at scale..</p>
-        </div>
-
-        <div class="c-section">
-            <h2>Experience</h2>
-            <div class="timeline">
-
-                <div class="job reveal">
-                    <div class="job-header">
-                        <span class="job-company"><a href="https://www.atlassian.com/" target="_blank" rel="noopener">Atlassian</a><span class="job-badge">Current</span></span>
-                        <span class="job-period">Nov 2021 — Present &middot; Sydney</span>
-                    </div>
-                    <div class="job-role">Senior Software Engineer</div>
-                    <ul>
-                        <li>Develop and support the storage &amp; media processing platform powering uploads and attachments across all major Atlassian products</li>
-                        <li>Define, plan, and continuously improve reliability and performance SLOs for the platform</li>
-                        <li>Led a petabyte-scale data migration to a new platform with zero data loss and minimal disruption</li>
-                        <li>Pioneered the team's migration from AWS EC2 to Kubernetes — the first mega-team in the organisation to do so</li>
-                        <li>Drive system design and technical direction across multiple high-impact projects</li>
-                    </ul>
-                </div>
-
-                <div class="job reveal">
-                    <div class="job-header">
-                        <span class="job-company"><a href="https://safetyculture.com/" target="_blank" rel="noopener">SafetyCulture</a></span>
-                        <span class="job-period">Jul 2018 — Nov 2021 &middot; Sydney</span>
-                    </div>
-                    <div class="job-role">Senior Software Engineer</div>
-                    <ul>
-                        <li>Designed and built multiple core services in Golang with gRPC &amp; Event Sourcing architecture</li>
-                        <li>Led the project that redesigned and improved the whole architecture for one of the core product features</li>
-                        <li>Proposed and re-implemented a web service with React SSR in TypeScript as the frontend pioneer in the team</li>
-                        <li>Brought agile practices to the team with kick-off &amp; sign-off processes ensuring reliable, consistent delivery</li>
-                    </ul>
-                </div>
-
-                <div class="job reveal">
-                    <div class="job-header">
-                        <span class="job-company"><a href="https://www.thoughtworks.com/" target="_blank" rel="noopener">ThoughtWorks</a></span>
-                        <span class="job-period">Jun 2016 — Jul 2018 &middot; Beijing</span>
-                    </div>
-                    <div class="job-role">Senior Software Engineer</div>
-                    <ul>
-                        <li>Built Android apps with React Native &amp; Angular, deployed to Mercedes-Benz stores across China</li>
-                        <li>Developed backend services with Java Spring Boot 2 Microservices architecture</li>
-                    </ul>
-                </div>
-
-                <div class="job reveal">
-                    <div class="job-header">
-                        <span class="job-company">Nagarro Objectiva</span>
-                        <span class="job-period">Oct 2014 — Jun 2016 &middot; Beijing</span>
-                    </div>
-                    <div class="job-role">Software Engineer</div>
-                    <ul>
-                        <li>Full-stack development using AngularJS &amp; TypeScript for frontend, C# for backend</li>
-                        <li>Delivered new projects and enhancements following Agile methodology</li>
-                    </ul>
-                </div>
-
-                <div class="job reveal">
-                    <div class="job-header">
-                        <span class="job-company">Pactera</span>
-                        <span class="job-period">Aug 2012 — Oct 2014 &middot; Beijing</span>
-                    </div>
-                    <div class="job-role">Software Engineer</div>
-                    <ul>
-                        <li>Built C# tools for Geographic Information System (GIS) data validation</li>
-                        <li>Wrote automation scripts to reduce manual QA effort significantly</li>
-                    </ul>
-                </div>
-
-            </div>
-        </div>
-
+  <div class="intro">
+    <div>
+      <h1>Jeremy <em>He</em><span>.</span></h1>
+      <p class="role">Senior Software Engineer <span>Sydney, Australia</span></p>
+      <address><a href="mailto:hejiaji16888@gmail.com">hejiaji16888@gmail.com</a><a href="https://hejiaji.cn/">hejiaji.cn</a><a href="https://github.com/hejiaji">github.com/hejiaji</a><a href="https://www.linkedin.com/in/hejiaji/">linkedin.com/in/hejiaji</a></address>
     </div>
-
+    <svg class="seascape" viewBox="0 0 220 162" aria-hidden="true">
+      <circle cx="149" cy="65" r="44" fill="#ffbb21"/>
+      <path d="M18 54q9-4 16 3 3-10 13-11M52 30q6-2 10 4 4-8 12-7" fill="none" stroke="#112d50" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 121q23-13 56-6 35 7 70-1 44-10 76 4-38 11-82 11t-120-8" fill="#95d5e0"/>
+      <g class="boat">
+        <path d="M108 32 67 102h41z" fill="#0057b5"/>
+        <path d="M114 44q29 22 40 56l-40 2z" fill="#112d50"/>
+        <path d="M113 28v10l19-6z" fill="#0057b5"/>
+        <path d="M57 107h110l-17 17H79z" fill="#112d50"/>
+        <path d="M72 112h83" stroke="#fbf6e9" stroke-width="2"/>
+      </g>
+      <path d="M17 128q20-10 48-6c44 8 58-5 91-4q26 1 45 9-27-4-51 2-41 9-78 0-29-6-55-1" fill="#247bb1"/>
+      <path d="M42 137q18-8 57-1t72-1q-23 16-72 7-32-6-57-5" fill="#112d50"/>
+      <path d="M61 148q21-2 40 3 18 4 43-1-14 10-48 4z" fill="#98cedb"/>
+    </svg>
+  </div>
+  <p class="bio">Polyglot senior engineer with extensive experience designing and delivering large-scale distributed systems. Specialises in backend architecture — from high-throughput data platforms and event-driven microservices to petabyte-scale storage infrastructure — while remaining fluent across the full stack with React and TypeScript. Proven track record of leading complex, high-impact migrations and platform re-architectures with zero data loss and minimal disruption. Defines and drives reliability engineering practices including SLO/SLA design, capacity planning, and performance optimisation at scale.</p>
+  <section>
+    <h2>Experience</h2>
+    <article>
+    <p class="when">Nov 2021 – Present<span>Sydney</span></p>
+    <div><h3><a href="https://www.atlassian.com/">Atlassian</a></h3><p class="position">Senior Software Engineer</p>
+    <ul><li>Develop and support the storage &amp; media processing platform powering uploads and attachments across all major Atlassian products</li><li>Define, plan, and continuously improve reliability and performance SLOs for the platform</li><li>Led a petabyte-scale data migration to a new platform with zero data loss and minimal disruption</li><li>Pioneered the team&#x27;s migration from AWS EC2 to Kubernetes — the first mega-team in the organisation to do so</li><li>Drive system design and technical direction across multiple high-impact projects</li></ul></div></article>
+<article>
+    <p class="when">Jul 2018 – Nov 2021<span>Sydney</span></p>
+    <div><h3><a href="https://safetyculture.com/">SafetyCulture</a></h3><p class="position">Senior Software Engineer</p>
+    <ul><li>Designed and built multiple core services in Golang with gRPC &amp; Event Sourcing architecture</li><li>Led the project that redesigned and improved the whole architecture for one of the core product features</li><li>Proposed and re-implemented a web service with React SSR in TypeScript as the frontend pioneer in the team</li><li>Brought agile practices to the team with kick-off &amp; sign-off processes ensuring reliable, consistent delivery</li></ul></div></article>
+<article>
+    <p class="when">Jun 2016 – Jul 2018<span>Beijing</span></p>
+    <div><h3><a href="https://www.thoughtworks.com/">ThoughtWorks</a></h3><p class="position">Senior Software Engineer</p>
+    <ul><li>Built Android apps with React Native &amp; Angular, deployed to Mercedes-Benz stores across China</li><li>Developed backend services with Java Spring Boot 2 Microservices architecture</li></ul></div></article>
+<article>
+    <p class="when">Oct 2014 – Jun 2016<span>Beijing</span></p>
+    <div><h3>Nagarro Objectiva</h3><p class="position">Software Engineer</p>
+    <ul><li>Full-stack development using AngularJS &amp; TypeScript for frontend, C# for backend</li><li>Delivered new projects and enhancements following Agile methodology</li></ul></div></article>
+<article>
+    <p class="when">Aug 2012 – Oct 2014<span>Beijing</span></p>
+    <div><h3>Pactera</h3><p class="position">Software Engineer</p>
+    <ul><li>Built C# tools for Geographic Information System (GIS) data validation</li><li>Wrote automation scripts to reduce manual QA effort significantly</li></ul></div></article>
+  </section>
+  <section>
+    <h2>Technical skills</h2>
+    <dl><dt>Frontend</dt><dd>React, React Native, TypeScript, AngularJS, SSR</dd><dt>Backend</dt><dd>Golang, Java, C#, Python, gRPC, Spring Boot</dd><dt>Infrastructure</dt><dd>Kubernetes, AWS, Docker</dd><dt>AI &amp; Data</dt><dd>LLM, AI Agents</dd><dt>Practices</dt><dd>Agile, TDD, Event Sourcing, Microservices, CI/CD, SLO/SLA</dd></dl>
+  </section>
 </main>
-
-<script>
-    const root = document.documentElement;
-    const themeLabel = document.getElementById('themeLabel');
-    const themeIcon  = document.getElementById('themeIcon');
-    const sunIcon  = '<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="5"/>';
-    const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-
-    const savedTheme = localStorage.getItem('theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    applyTheme(savedTheme);
-
-    function applyTheme(t) {
-        root.setAttribute('data-theme', t);
-        themeIcon.innerHTML = t === 'dark' ? sunIcon : moonIcon;
-        themeLabel.textContent = t === 'dark' ? 'Light' : 'Dark';
-        localStorage.setItem('theme', t);
-    }
-    function toggleTheme() { applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
-
-    // ── Save PDF: print on desktop, Web Share API on mobile ──
-    const isTouchDevice = window.matchMedia('(hover: none)').matches;
-    if (isTouchDevice) {
-        document.getElementById('saveBtnLabel').textContent = 'Share';
-        document.querySelector('#saveBtn svg').innerHTML = '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>';
-    }
-
-    function handleSave() {
-        if (!isTouchDevice) {
-            window.print();
-            return;
-        }
-        // Mobile: try Web Share API, fall back to opening print dialog
-        if (navigator.share) {
-            navigator.share({
-                title: 'Jeremy He — Resume',
-                text: 'Check out my resume',
-                url: window.location.href,
-            }).catch(() => {});
-        } else {
-            // Fallback: still try print (works on some mobile browsers)
-            window.print();
-        }
-    }
-
-    // Count-up animation for all stats
-    function countUp(el, target, duration) {
-        let start = 0;
-        const step = Math.ceil(duration / target);
-        const tick = setInterval(() => {
-            start++;
-            el.textContent = start;
-            if (start >= target) { el.textContent = el.dataset.suffix ? target + el.dataset.suffix : target; clearInterval(tick); }
-        }, step);
-    }
-
-    const yoe = new Date().getFullYear() - 2012;
-    document.getElementById('yoe').dataset.suffix = '';
-    countUp(document.getElementById('yoe'), yoe, 800);
-
-    document.querySelectorAll('.stat-num[data-count]').forEach(el => {
-        countUp(el, parseInt(el.dataset.count), 600);
-    });
-
-    // Scroll reveal
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // ── Tap-to-toggle tooltips on touch devices ──
-    if (window.matchMedia('(hover: none)').matches) {
-        const closeAll = () => document.querySelectorAll('.stat-card.is-open').forEach(c => c.classList.remove('is-open'));
-
-        document.querySelectorAll('.stat-card').forEach(card => {
-            card.addEventListener('touchend', e => {
-                e.preventDefault(); // prevent ghost click
-                const isOpen = card.classList.contains('is-open');
-                closeAll();
-                if (!isOpen) card.classList.add('is-open');
-            }, { passive: false });
-        });
-
-        // Tap anywhere else to close
-        document.addEventListener('touchend', e => {
-            if (!e.target.closest('.stat-card')) closeAll();
-        });
-    }
-
-    // Skill bars animate on scroll
-    const barObserver = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
-            if (e.isIntersecting) {
-                e.target.querySelectorAll('.skill-bar-fill').forEach(bar => { bar.style.width = bar.dataset.w + '%'; });
-                barObserver.unobserve(e.target);
-            }
-        });
-    }, { threshold: 0.3 });
-    document.querySelectorAll('.s-section').forEach(el => barObserver.observe(el));
-</script>
-
 </body>
 </html>
