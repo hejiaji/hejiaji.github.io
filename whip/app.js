@@ -159,7 +159,8 @@ function render(next) {
     const left = total - cleared;
     wave.classList.toggle("wr-boss", round.boss);
     const title = "Wave " + round.wave + " · " + round.title;
-    const status = title + (left ? " · " + left + (round.boss ? (left === 1 ? " hit" : " hits") : " left") : " clear!");
+    const status = round.nextNumber ? "Wave " + round.wave + " · Hit #" + round.nextNumber + " next" :
+        title + (left ? " · " + left + (round.boss ? (left === 1 ? " hit" : " hits") : " left") : " clear!");
     if (wave.textContent !== status) wave.textContent = status;
     if (seconds === 0 && !finished.open) {
         find(".wr-result").textContent = score;
@@ -177,8 +178,8 @@ function pause() {
     if (paused.open || finished.open || victory.open) return;
     game.pause(true);
     find("#instructions").textContent = round.timed
-        ? `Earn ${timeBonus.seconds}s per ${timeBonus.points} points and 5s per clock, up to ${timeBonus.limit}s extra. Chain hits for up to 5× points. Crowns double points for 10s. Lightning clears nearby targets. Hit ice twice. A shield blocks one bomb. A boss arrives every third wave.`
-        : "Follow the hint. Each miss costs one star, down to one. Finish quickly for bonus points.";
+        ? `Hit numbered targets in order. Hit ice twice. Earn ${timeBonus.seconds}s per ${timeBonus.points} points and 5s per clock, up to ${timeBonus.limit}s extra. Chain hits for up to 5× points. Crowns double points for 10s. Lightning clears nearby targets. A shield blocks one bomb. A boss arrives every third wave.`
+        : "Drag through a bolt to reveal the exit. For timed exits, wait for the arrows. Each miss costs one star, down to one. Finish quickly for bonus points.";
     paused.showModal();
 }
 

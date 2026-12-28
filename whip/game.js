@@ -9,7 +9,7 @@ import { lastLevel, rateLevel, worldFor } from "./progress.js";
 export const initialRound = {
     score: 0, seconds: 60, bonusSeconds: 0, started: false, timed: false,
     level: 1, cleared: 0, total: 1, hint: "",
-    wave: 1, boss: false, bosses: 0, chain: 0, shield: false, doubleSeconds: 0,
+    wave: 1, nextNumber: 0, boss: false, bosses: 0, chain: 0, shield: false, doubleSeconds: 0,
     misses: 0, levelScore: 0, won: false,
 };
 export const timeBonus = { points: 500, seconds: 2, limit: clockBonus.limit };
@@ -29,7 +29,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         g.hint = g.stage?.hint() || "";
         update({
             score, seconds, bonusSeconds, started, timed, level, cleared, total, wave, bosses, boss,
-            hint: g.hint, title: g.title, world: timed ? g.world : worldFor(level),
+            hint: g.hint, title: g.title, nextNumber: g.nextNumber, world: timed ? g.world : worldFor(level),
             shield: g.shield, doubleSeconds: g.doubleSeconds, chain: g.chain,
             misses: g.misses, levelScore: g.levelScore, won: g.won,
         });
@@ -39,6 +39,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         g.targets = createWave(g.wave, g.time, deck);
         g.title = g.targets[0].title;
         g.world = g.targets[0].world;
+        g.nextNumber = g.targets[0].number || 0;
         // A rebound from the previous wave can score, but can't trigger a new mine.
         g.minesArmed = false;
         g.boss = g.targets.some(t => t.kind === "boss");
@@ -158,6 +159,11 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         tone(220, 85, 0.21);
     }
 
+    function relayHit(point) {
+        g.bursts.push({ x: point.x, y: point.y, age: 0, size: g.scale * .6 });
+        tone(460, 1250, .14);
+    }
+
     function scoreTarget(t) {
         const mine = t.kind === "mine";
         const boss = t.kind === "boss";
@@ -232,6 +238,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         g.bursts.push({ x: t.x, y: t.y, value, bonus, combo, effect, mine, reduceMotion, age: 0, size: Math.min(g.scale, 1) });
         if (!reduceMotion) g.shake = mine || (boss && t.hit) ? 12 : 7;
         if (!mine) g.cleared++;
+        if (t.number && t.hit) g.nextNumber++;
         if (t.kind === "lightning") {
             for (const victim of lightningHits(t, g)) {
                 g.bursts.push({ x: t.x, y: t.y, arc: victim, age: 0 });
@@ -240,6 +247,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
             }
         }
         if (g.cleared === g.total) {
+            g.nextNumber = 0;
             nextWave = g.time + (boss ? .85 : .55);
             g.targets = [];
         }
@@ -280,8 +288,10 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         } else {
             moveTargets(g, reduceMotion);
         }
+        // A newly activated target must see a fresh contact on a later step.
+        const active = g.nextNumber;
         for (const t of g.targets) {
-            if (!t.hit && strike(t, g)) scoreTarget(t);
+            if (!t.hit && strike(t, g, active)) scoreTarget(t);
             if (nextWave || g.respawn) break;
         }
     }
@@ -299,7 +309,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
                 report();
             }
         } else {
-            g.stage.advance(step, cleared, missed, cancel);
+            g.stage.advance(step, cleared, missed, cancel, relayHit);
             if (g.hint !== g.stage.hint()) report();
         }
         g.shake *= 0.88;
@@ -451,7 +461,7 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         if (event.repeat || g.respawn) return;
         unlock();
         const [vx, vy] = velocities[event.key];
-        if (g.level >= 17 && g.stage?.actors.some(a => a.moving && !a.cleared)) return;
+        if (g.stage?.actors.some(a => a.moving && !a.cleared)) return;
         const actor = g.stage?.actors.find(a => !a.locked && !a.cleared && !a.moving && g.stage.time >= a.retryAt);
         if (!g.timed && !actor) return;
         if (blocked(actor)) return;
@@ -468,12 +478,8 @@ export function createGame(canvas, update, onPause, startTimed, { level = 1, pla
         const doll = actor ? actor.doll : g.doll;
         const { x, y } = doll.points.neck;
         doll.grab(x, y);
-        const goal = g.stage?.goal();
-        const direction = { ArrowDown: "floor", ArrowLeft: "left", ArrowRight: "right" };
-        // Aim at the gate's current position. It may move before the doll arrives.
-        const aim = g.stage?.aim?.(actor, event.key);
+        const aim = g.stage?.aim(actor, event.key);
         if (aim) doll.pull(aim.x, aim.y);
-        else if (goal && direction[event.key] === goal.side) doll.pull(goal.x, goal.y);
         else doll.release(vx * g.scale, vy);
     }
 

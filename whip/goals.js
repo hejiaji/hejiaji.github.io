@@ -23,7 +23,7 @@ function arrows(ctx, time, color) {
     ctx.restore();
 }
 
-function gate(ctx, half, time) {
+function gate(ctx, half, time, ready) {
     const glow = ctx.createLinearGradient(0, 0, 62, 0);
     glow.addColorStop(0, "#1affcbdf");
     glow.addColorStop(0.5, "#26ffe44d");
@@ -52,10 +52,10 @@ function gate(ctx, half, time) {
         panel(ctx, "M20 12H34L31 15H23Z", "#38ffe2");
         ctx.restore();
     }
-    arrows(ctx, time, "#20ffbf");
+    if (ready) arrows(ctx, time, "#20ffbf");
 }
 
-function landing(ctx, span, time) {
+function landing(ctx, span, time, ready) {
     ctx.save();
     ctx.scale(span / 160, 1);
     const beam = ctx.createLinearGradient(0, -80, 0, 0);
@@ -83,9 +83,42 @@ function landing(ctx, span, time) {
     panel(ctx, "M-24 7H24L20 10H-20Z", "#ffea47");
     ctx.restore();
 
-    ctx.translate(0, -13);
-    ctx.rotate(-Math.PI / 2);
-    arrows(ctx, time, "#ffcf20");
+    if (ready) {
+        ctx.translate(0, -13);
+        ctx.rotate(-Math.PI / 2);
+        arrows(ctx, time, "#ffcf20");
+    }
+}
+
+function shutter(ctx, goal, scale) {
+    const floor = goal.side === "floor";
+    if (!goal.ready) {
+        ctx.save();
+        if (floor) ctx.rotate(-Math.PI / 2);
+        const end = goal.span / (2 * scale);
+        ctx.fillStyle = ink;
+        ctx.fillRect(0, -end, 17, end * 2);
+        ctx.fillStyle = "#ff4963";
+        ctx.fillRect(3, -end + 3, 11, end * 2 - 6);
+        ctx.restore();
+    }
+    ctx.translate(floor ? 0 : 29, floor ? -40 : 0);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, 25, 0, Math.PI * 2);
+    if (!goal.ready) {
+        ctx.fillStyle = "#8e2546";
+        ctx.fill();
+        panel(ctx, "M-14 -8L-8 -14 0 -6 8 -14 14 -8 6 0 14 8 8 14 0 6 -8 14 -14 8 -6 0Z", "#fff", 3);
+    }
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 25, -Math.PI / 2, Math.PI * (goal.remaining * 2 - .5));
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = goal.ready ? "#69ffca" : "#ff6570";
+    ctx.stroke();
 }
 
 export function drawGoal(ctx, goal, time, scale) {
@@ -93,7 +126,11 @@ export function drawGoal(ctx, goal, time, scale) {
     ctx.translate(goal.x, goal.y);
     ctx.scale(goal.side === "right" ? -scale : scale, scale);
     ctx.lineJoin = "round";
-    if (goal.side === "floor") landing(ctx, goal.span / scale, time);
-    else gate(ctx, goal.span / (2 * scale), time);
+    ctx.save();
+    if (!goal.ready) ctx.globalAlpha = .4;
+    if (goal.side === "floor") landing(ctx, goal.span / scale, time, goal.ready);
+    else gate(ctx, goal.span / (2 * scale), time, goal.ready);
+    ctx.restore();
+    if (goal.remaining !== undefined) shutter(ctx, goal, scale);
     ctx.restore();
 }

@@ -73,6 +73,28 @@ function drawWhip(ctx, from, to, power, time, held) {
     ctx.restore();
 }
 
+function numberBadge(ctx, t, active) {
+    const r = t.radius;
+    const size = Math.max(15, r * .48);
+    ctx.save();
+    ctx.translate(r * .72, -r * .75);
+    ctx.beginPath();
+    ctx.arc(0, 0, size, 0, tau);
+    ctx.fillStyle = active ? "#77ffdd" : "#29365e";
+    ctx.fill();
+    ctx.strokeStyle = "#0b1834";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = active ? "#ffffff" : "#a1accc";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = active ? "#0b1834" : "#ffffff";
+    ctx.font = size * 1.36 + 'px "Whip NS", sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText(t.number, 0, size * .47);
+    ctx.restore();
+}
+
 function drawTarget(ctx, t, game) {
     const { time, scale, bounds } = game;
     const boss = t.kind === "boss";
@@ -82,7 +104,20 @@ function drawTarget(ctx, t, game) {
     shadow(ctx, t.x, bounds.bottom - 17 * scale, t.radius, t.radius * 0.14, 0.28);
     ctx.save();
     ctx.translate(t.x, t.y);
+    const active = t.number === game.nextNumber;
+    if (t.number && active) {
+        const pulse = game.reduceMotion ? 0 : Math.sin(time * 5) * 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.radius * 1.19 + pulse, 0, tau);
+        ctx.strokeStyle = "#143255";
+        ctx.lineWidth = 8;
+        ctx.stroke();
+        ctx.strokeStyle = "#77ffdd";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+    }
     ctx.save();
+    if (t.number && !active) ctx.globalAlpha = .45;
     if (!game.reduceMotion) ctx.rotate(Math.sin(time * 1.7 + t.phase) * 0.05);
     if (warning) {
         const remaining = t.readyAt - time;
@@ -104,6 +139,13 @@ function drawTarget(ctx, t, game) {
     }
     ctx.restore();
 
+    if (t.number) {
+        numberBadge(ctx, t, active);
+        if (!active) {
+            ctx.restore();
+            return;
+        }
+    }
     const fontSize = Math.max(19, 23 * scale);
     const label = warning ? "SAFE" : targetLabel(t, game);
     ctx.translate(0, t.radius * (mine ? 1.58 : 1.16) + fontSize * .56);
@@ -357,7 +399,7 @@ function drawStage(ctx, game) {
     const goal = stage.goal();
     stage.draw?.(ctx);
     if (goal) drawGoal(ctx, goal, time, scale);
-    else if (game.level === 1) {
+    else if (game.level === 1 && !game.cleared) {
         drawExit(ctx, 19 * scale, ground * 0.65, Math.PI, scale, time);
         drawExit(ctx, width - 19 * scale, ground * 0.65, 0, scale, time);
         drawExit(ctx, width / 2, ground - 8 * scale, Math.PI / 2, scale, time);
@@ -399,7 +441,8 @@ function drawStage(ctx, game) {
     stage.drawFront?.(ctx);
     const cast = game.lasso;
     const extension = cast ? Math.min(1, (time - cast.at) / 0.085, 1 - (time - cast.retractAt) / 0.18) : 0;
-    drawLasso(ctx, width, game.height, extension > 0 ? cast.point : null, Math.max(0, extension), time, scale, goal?.side === "floor");
+    const lowGoal = goal?.side === "floor" || stage.checkpoint()?.y > ground - 100 * scale;
+    drawLasso(ctx, width, game.height, extension > 0 ? cast.point : null, Math.max(0, extension), time, scale, lowGoal);
 }
 
 export function drawArena(ctx, game) {

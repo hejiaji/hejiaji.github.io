@@ -53,7 +53,10 @@ function shuffle(items) {
 // power-up. Deal six special waves at even intervals, starting at wave 4.
 export function createDeck() {
     const starters = shuffle(formations.slice(1, 9));
-    const ordinary = [formations[0], starters.pop(), ...shuffle(starters.concat(formations.slice(9)))];
+    // Wave 2 teaches hit order. Save the multi-hit lightning for a free wave.
+    const first = starters.findIndex(([, , slots]) => !slots.some(([kind]) => kind === "lightning"));
+    const [intro] = starters.splice(first, 1);
+    const ordinary = [formations[0], intro, ...shuffle(starters.concat(formations.slice(9)))];
     const order = shuffle(specials);
     for (let i = 0; i < order.length; i++) ordinary.splice(4 * i + 2, 0, order[i]);
     return { ordinary, bosses: shuffle(bosses), mirror: Math.random() < .5 };
@@ -68,6 +71,8 @@ export function createWave(wave, time = 0, deck = createDeck()) {
     const bossType = isBoss ? layout : null;
     const mirror = wave > 1 && (Math.floor(index / order.length) % 2 === 1) !== deck.mirror;
     const slots = isBoss ? [["boss", .5, .33]] : layout.slice();
+    const crowded = slots.length > 3;
+    const path = ["sweep", "orbit", "bounce", "weave"][(wave + Math.floor(index / order.length)) % 4];
     // The edge mines sit opposite the closest target, or below the entire
     // route for moving waves. They never ride a belt or blink out in blackout.
     const count = wave === 1 ? 0 : wave < 5 ? 1 : 2;
@@ -78,55 +83,109 @@ export function createWave(wave, time = 0, deck = createDeck()) {
         const mineY = vertical ? .685 : mode === "conveyor" || y < .40 ? .64 : .25;
         slots.push(["mine", i ? .89 : .11, mineY]);
     }
-    return slots.map(([kind, u, v], i) => {
+    const targets = slots.map(([kind, u, v], i) => {
         const hp = kind === "boss" ? Math.min(5, 2 + wave / 3) : kind === "frozen" ? 2 : 1;
         return {
-            kind, title, world, mode, bossType, born: time, index: i, mirror,
+            kind, title, world, mode, bossType, born: time, index: i, mirror, path, crowded,
             u: mirror ? 1 - u : u, v, phase: i * 1.8,
             value: points[kind], hp, maxHp: hp, hit: false,
             readyAt: kind === "mine" ? time + 1 : 0,
         };
     });
+    // Lightning needs free choice of neighbours. Keep its waves free-form.
+    if ((wave % 6 === 2 || wave % 12 === 11) && !targets.some(t => t.kind === "lightning")) {
+        // First teach a straight sweep, then send the player across and back.
+        // Preserve slot indices for motion and leave the mines at the end.
+        if (wave > 2) {
+            const [far] = targets.splice(layout.length - 1, 1);
+            targets.splice(1, 0, far);
+        }
+        for (let i = 0; i < layout.length; i++) targets[i].number = i + 1;
+    }
+    return targets;
 }
 
-function moveBoss(t, age, time, reduced) {
-    const phase = age * 2.5;
-    let u = t.u;
-    if (time < t.readyAt && !reduced) {
-        const progress = (t.readyAt - time) / dodgeTime;
-        u += (t.from - u) * progress * progress * (3 - 2 * progress);
-    }
+function moveBoss(t, age, time, reduced, wave) {
+    const phase = age * (2 + .04 * Math.min(wave, 15));
+    let u = t.u, v = t.v;
     t.guarded = (t.bossType === "octopus" && age % 2.9 > 2.1)
         || (t.bossType === "ghost" && age % 2.35 > 1.68);
-    let v = t.v;
     if (!reduced) {
-        u += .013 * Math.sin(phase * .7);
-        v += .015 * Math.cos(phase);
-        if (t.bossType === "dragon") {
-            u += .066 * Math.sin(phase);
-            v += .045 * Math.cos(phase * 1.6);
+        if (t.bossType === "robot") {
+            // Slide rapidly between two positions, with a pause at each end.
+            u += .076 * Math.sin(1.55 * Math.sin(phase));
+            v += .018 * Math.cos(phase * 2);
+        } else if (t.bossType === "octopus") {
+            u += .052 * Math.sin(phase * .8);
+            v += .05 * Math.cos(phase * 1.6);
+        } else if (t.bossType === "ufo") {
+            u += .096 * Math.sin(phase);
+            v += .036 * Math.cos(phase);
+        } else if (t.bossType === "dragon") {
+            u += .087 * Math.sin(phase);
+            v += .055 * Math.cos(phase * 1.6);
         } else if (t.bossType === "dino") {
             // Wind up for a stomp, then land with a thump.
+            u += .047 * Math.sin(phase * .85);
             const windup = age % 2.6 - 1.4;
             if (windup > 0 && windup < .6) v -= .056 * Math.sin(windup * Math.PI / .6);
         } else if (t.bossType === "ghost") {
-            u += .035 * Math.sin(age * 3.6);
+            u += .064 * Math.sin(phase * 1.35);
+            v += .036 * Math.sin(phase * 2);
+        }
+        u = Math.max(.19, Math.min(.81, u));
+        if (time < t.readyAt) {
+            // Blend from the actual hit point, including any sway on the previous lane.
+            const progress = (t.readyAt - time) / dodgeTime;
+            u += (t.from - u) * progress * progress * (3 - 2 * progress);
         }
     }
-    return { u: Math.max(.19, Math.min(.81, u)), v };
+    return { u, v };
+}
+
+// Sample by wave age so a new formation always appears in its familiar layout.
+// Keep crowded rows together and limit the edges facing the fixed mines.
+function targetPath(t, age, wave, width) {
+    const intro = Math.min(1, age * 1.5);
+    const ease = intro * intro * (3 - 2 * intro);
+    const phase = age * (1.65 + .075 * Math.min(wave, 14));
+    const side = t.u < .26 ? 1 : t.u > .74 ? -1 : 0;
+    const high = t.v < .4;
+    const beat = t.crowded ? phase : phase + t.phase;
+    let x = Math.sin(beat), y = Math.cos(beat);
+    if (t.path === "sweep") {
+        x = Math.sin(phase) * (high ? 1 : -1);
+        y = .36 * Math.sin(beat * 2);
+    } else if (t.path === "bounce") {
+        x = .64 * Math.sin(beat);
+        y = 1 - 2 * Math.abs(Math.cos(beat));
+    } else if (t.path === "weave") {
+        y = Math.sin(beat * 2 + t.phase);
+    }
+    // Shorten the arc instead of clipping it at the edge of the lane.
+    const inward = t.crowded ? 0 : side * .024;
+    const room = Math.min(t.u + inward, 1 - t.u - inward) - (side ? .14 : .275);
+    const horizontal = Math.min(room, t.crowded ? .04 : .067);
+    const top = high ? .245 : .416, bottom = high ? .385 : .565;
+    const vertical = Math.min(t.crowded ? .043 : .074, t.v - top, bottom - t.v);
+    // The opening star stays within reach of a straight throw even on wide screens.
+    const sweep = wave === 1 && !side ? Math.min(horizontal, 54 / width) : horizontal;
+    return {
+        u: t.u + ease * (inward + (t.mirror ? -x : x) * sweep),
+        v: t.v + ease * y * vertical,
+    };
 }
 
 export function moveTargets(game, reduceMotion) {
     const { width, height, time, wave } = game;
     const speed = 1.6 + Math.min(wave, 10) * .19;
-    const drift = reduceMotion ? 0 : Math.min(wave * .008, .028);
     const normalRadius = Math.min(48, width * .081);
     const bossRadius = Math.min(width <= 600 ? 61 : 71, width * .125);
     for (const t of game.targets) {
         const age = time - t.born;
         let u = t.u, v = t.v;
         if (t.kind === "boss") {
-            ({ u, v } = moveBoss(t, age, time, reduceMotion));
+            ({ u, v } = moveBoss(t, age, time, reduceMotion, wave));
             t.radius = bossRadius;
         } else if (t.kind === "mine") {
             t.radius = normalRadius * .84 * .75;
@@ -144,14 +203,17 @@ export function moveTargets(game, reduceMotion) {
                 // Escaped balloons re-enter from below, so missing one never locks a wave.
                 v = .49 - (.49 - t.v + age * .072) % .225;
                 u += .016 * Math.sin(phase);
-            } else {
-                u += drift * (t.kind === "diamond" ? 1.4 : .65) * Math.sin(phase * .7);
-                v += drift * .55 * Math.cos(phase);
+            } else if (!reduceMotion) {
+                ({ u, v } = targetPath(t, age, wave, width));
             }
         }
         // Leave space for the second row of the scoreboard in portrait.
-        t.x = width * u;
-        t.y = height * (v + (width <= 600 ? (.56 - v) * .2 : 0));
+        const x = width * u;
+        const y = height * (v + (width <= 600 ? (.56 - v) * .2 : 0));
+        t.dx = x - (t.x ?? x);
+        t.dy = y - (t.y ?? y);
+        t.x = x;
+        t.y = y;
     }
 }
 
@@ -218,7 +280,7 @@ function torsoPoint(t, { neck, hip }) {
     };
 }
 
-export function strike(t, game) {
+export function strike(t, game, active = game.nextNumber) {
     // Only one hit per contact, even if several limbs cross the same target.
     const mine = t.kind === "mine";
     const points = game.doll.points;
@@ -231,6 +293,7 @@ export function strike(t, game) {
     }
     // A safe overlap stays safe until the body leaves and comes back.
     if (!contact) t.blocked = false;
+    else if (t.number && t.number !== active) t.blocked = true;
     else if (mine && (game.time < t.readyAt || !game.minesArmed || !moving)) t.blocked = true;
     if (t.hit || t.guarded || !moving || t.blocked || game.time < t.readyAt) return false;
     t.hp--;

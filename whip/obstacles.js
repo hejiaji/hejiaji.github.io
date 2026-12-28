@@ -85,15 +85,35 @@ function wheel(ctx, ready, time) {
     }
 }
 
-export function drawDevice(ctx, d, scale, time, pressed, width) {
+export function drawDevice(ctx, d, scale, time, pressed, width, launched = false) {
     const { kind, x, y, ready } = d;
     const bob = 4 * Math.sin(time * 6);
-    if (kind === "portal") {
+    if (kind === "portal" && launched) {
         place(ctx, d.outX, d.outY, scale * .79);
         portal(ctx, "#39eaff", -time);
         ctx.restore();
+        return;
+    }
+    if (d.range) {
+        // Show the whole track so the player can lead a moving launcher.
+        place(ctx, d.center, y, scale);
+        const end = d.range / scale;
+        const track = new Path2D();
+        track.moveTo(-end, 48);
+        track.lineTo(end, 48);
+        paint(ctx, track, null, 12, ink);
+        paint(ctx, track, null, 6, "#79aace");
+        for (const x of [-end, end]) circle(ctx, x, 48, 7, gold);
+        ctx.restore();
     }
     place(ctx, x, y, scale);
+    if (kind === "relay") {
+        circle(ctx, 0, 0, 46 + bob, "#88fff630", 3, mint);
+        circle(ctx, 0, 0, 37, "#153456", 5);
+        circle(ctx, 0, 0, 32, "#186495", 3, mint);
+        panel(ctx, "M-6 -26H17L4 -6H21L-12 28L-6 6H-21Z", gold, 4);
+        panel(ctx, "M-4 -23H10L-2 -7H-11Z", white, 0);
+    }
     if (kind === "portal") portal(ctx, "#d478ff", time);
     if (kind === "wheel") wheel(ctx, ready, time);
     if (kind === "flip") {
@@ -105,16 +125,25 @@ export function drawDevice(ctx, d, scale, time, pressed, width) {
     }
     if (kind === "spring") {
         panel(ctx, "M-54 31H54L61 44H-61Z", "#42547f", 4);
+        const stretch = launched && time ? Math.sin(Math.min(1, pressed * 4) * Math.PI) * .7 : 0;
+        ctx.save();
+        ctx.translate(0, -32 * stretch);
+        ctx.scale(1, 1 + stretch);
         for (const x of [-35, 35]) {
             place(ctx, x, 0, 1);
             panel(ctx, "M-12 6V32H12V6Z", "#164172");
             panel(ctx, "M-12 17L12 11M-12 27L12 21", null, 5, "#b6eaff");
             ctx.restore();
         }
+        ctx.restore();
+        ctx.translate(0, -32 * stretch);
         panel(ctx, "M-60 -10H60V4L50 10H-50L-60 4Z", "#cf306b", 4);
         panel(ctx, "M-60 -9L-48 -16H48L60 -9 53 -3H-53Z", "#ff7485");
-        ctx.translate(0, -38 + bob);
-        arrow(ctx, gold);
+        if (!launched) {
+            ctx.translate(0, -43 + bob);
+            ctx.rotate(Math.PI);
+            arrow(ctx, gold);
+        }
     }
     if (kind === "fan") {
         panel(ctx, "M-19 26H19L32 44H-32Z", "#abc5ed");

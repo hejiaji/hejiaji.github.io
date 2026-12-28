@@ -257,7 +257,7 @@ function bossEffects(ctx, game, t, age) {
 export function drawWaveEffects(ctx, game) {
     const { width, height, targets, time, reduceMotion } = game;
     const t = targets[0];
-    if (!t || t.mode === "classic") return;
+    if (!t || (t.mode === "classic" && reduceMotion)) return;
     const age = time - t.born;
     ctx.save();
     if (t.mode === "boss") {
@@ -276,10 +276,17 @@ export function drawWaveEffects(ctx, game) {
     } else {
         for (const item of targets) {
             if (item.hit || item.kind === "mine") continue;
+            if (t.mode === "classic" && (item.kind === "balloon" || (item.number && item.number !== game.nextNumber))) continue;
             ctx.save();
             ctx.translate(item.x, item.y);
             ctx.scale(item.radius / 54, item.radius / 54);
-            if (t.mode === "meteor") {
+            if (t.mode === "classic") {
+                // Small speed lines follow the actual movement and fade at each turn.
+                const speed = Math.hypot(item.dx, item.dy) / item.radius;
+                ctx.globalAlpha *= Math.min(.7, speed * 20);
+                ctx.rotate(Math.atan2(item.dy, item.dx));
+                paint(ctx, "M-35 -21L-85 -16L-35 -13ZM-35 -5L-109 0L-35 5ZM-35 13L-76 17L-35 21Z", white, "#14244370", 2);
+            } else if (t.mode === "meteor") {
                 paint(ctx, "M-39 -21L-26 -102L-11 -77L1 -145L13 -90L34 -115L40 -15Z", "#ff905eb0", null);
                 paint(ctx, "M-24 -25L-12 -74L-4 -50L15 -93L25 -20Z", "#ffec87", null);
             } else if (t.mode === "pinball") {

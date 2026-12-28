@@ -12,52 +12,52 @@ const propHints = {
 // Exits and launch devices apply in sequence. Only switch puzzles require a specific character.
 const stages = [
     { props: [null] },
-    { props: ["popcorn"], exits: ["floor"] },
-    { props: [null, "parcel"], exits: ["right", "left"] },
+    { props: ["popcorn"], exits: ["floor"], sweep: true },
+    { props: [null, "parcel"], exits: ["right", "left"], sweep: true },
     { props: ["safe"], exits: ["floor"], sweep: true },
-    { props: ["saucer"], exits: ["left"] },
-    { props: ["ice", "popcorn"], exits: ["floor", "right"] },
+    { props: ["saucer"], exits: ["left"], devices: ["relay"] },
+    { props: ["ice", "popcorn"], exits: ["floor", "right"], shutter: 1 },
     { props: ["wall"], exits: ["right"], sweep: true },
-    { props: ["safe", "saucer"], exits: ["left", "floor"] },
-    { props: ["ice"], exits: ["floor"], sweep: true },
+    { props: ["safe", "saucer"], exits: ["left", "floor"], devices: [null, "relay"], sweep: true },
+    { props: ["ice"], exits: ["floor"], shutter: 0 },
     { props: ["popcorn", "safe"], exits: ["right", "left"], sweep: true },
     { props: ["saucer", "ice"], exits: ["floor", "floor"], sweep: true },
-    { props: ["saucer"], exits: ["left"], sweep: true },
+    { props: ["saucer"], exits: ["left"], sweep: true, shutter: 0 },
     { props: ["safe", "wall"], exits: ["floor", "right"], sweep: true },
-    { props: ["wall", "parcel"], exits: ["left", "floor"], sweep: true },
-    { props: ["saucer", "saucer"], exits: ["right", "left"], sweep: true },
-    { props: ["saucer", "safe"], exits: ["floor", "left"], sweep: true },
+    { props: ["wall", "parcel"], exits: ["left", "floor"], sweep: true, devices: ["relay"] },
+    { props: ["saucer", "saucer"], exits: ["right", "left"], sweep: true, shutter: 1 },
+    { props: ["saucer", "safe"], exits: ["floor", "left"], sweep: true, devices: [null, "relay"], shutter: 0 },
     // Frozen Kingdom
-    { props: [null], exits: ["right"], slick: true },
+    { props: [null], exits: ["right"], slick: true, sweep: true, shutter: 0 },
     { props: [null], exits: ["left"], devices: ["spring"] },
-    { props: [null], exits: ["floor"], hazard: "snow" },
-    { props: ["ice"], exits: ["floor"], fragile: true },
+    { props: [null], exits: ["floor"], hazard: "snow", devices: ["relay"] },
+    { props: ["ice"], exits: ["floor"], fragile: true, sweep: true, shutter: 0 },
     { props: [null], exits: ["right"], devices: ["fan"], slick: true },
-    { props: ["ice", null], exits: ["floor", "left"], slick: true, hazard: "snow" },
+    { props: ["ice", null], exits: ["floor", "left"], slick: true, hazard: "snow", sweep: true, devices: [null, "relay"] },
     { props: [null], exits: ["left"], devices: ["spring"], fragile: true, sweep: true },
     { props: ["ice", null], exits: ["right", "left"], devices: ["spring", "fan"], fragile: true, hazard: "snow" },
     // Volcano Island
-    { props: [null], exits: ["right"], hazard: "lava" },
+    { props: [null], exits: ["right"], hazard: "lava", sweep: true, shutter: 0 },
     { props: [null], exits: ["left"], devices: ["vent"] },
-    { props: ["parcel"], exits: ["floor"], sweep: true, hazard: "rock" },
+    { props: ["parcel"], exits: ["floor"], sweep: true, hazard: "rock", devices: ["relay"] },
     { props: [null], exits: ["right"], devices: ["cannon"], sweep: true },
     { props: ["wall", null], exits: ["left", "right"], hazard: "lava", sweep: true },
     { props: [null], exits: ["right"], devices: ["vent"], hazard: "rock" },
     { props: ["safe"], exits: ["left"], devices: ["fan"], hazard: "lava" },
     { props: ["wall", "parcel"], exits: ["left", "right"], devices: ["cannon", "vent"], hazard: "rock", sweep: true },
     // Outer Space
-    { props: [null], exits: ["left"], sweep: true },
+    { props: [null], exits: ["left"], sweep: true, devices: ["relay"], shutter: 0 },
     { props: [null], exits: ["right"], devices: ["portal"] },
-    { props: [null], exits: ["floor"], hazard: "vortex" },
+    { props: [null], exits: ["floor"], hazard: "vortex", sweep: true, shutter: 0 },
     { props: [null], exits: ["sky"], devices: ["flip"] },
-    { props: ["saucer", null], exits: ["right", "left"], hazard: "vortex", sweep: true },
+    { props: ["saucer", null], exits: ["right", "left"], hazard: "vortex", sweep: true, devices: [null, "relay"] },
     { props: [null], exits: ["left"], devices: ["portal"], hazard: "vortex", sweep: true },
     { props: ["ice", null], exits: ["sky", "floor"], devices: ["flip", "portal"] },
     { props: ["saucer", "safe"], exits: ["floor", "sky"], devices: ["portal", "flip"], hazard: "vortex" },
     // Magic Castle
     { props: [null], exits: ["floor"], devices: ["domino"] },
-    { props: [null, null], exits: ["switch", "right"], devices: ["switch"] },
-    { props: [null], exits: ["left"], hazard: "hammer" },
+    { props: [null, null], exits: ["switch", "right"], devices: ["switch"], sweep: true, shutter: 1 },
+    { props: [null], exits: ["left"], hazard: "hammer", sweep: true, devices: ["relay"] },
     { props: [null], exits: ["right"], devices: ["wheel"] },
     { props: [null, "wall"], exits: ["left", "floor"], devices: ["spring", "domino"], hazard: "hammer" },
     { props: [null, "ice"], exits: ["switch", "left"], devices: ["switch", "cannon"], sweep: true },
@@ -66,11 +66,11 @@ const stages = [
 ];
 
 const directions = {
-    spring: "Bounce on the trampoline", vent: "Ride the geyser when blue",
+    spring: "Drag onto the spring", vent: "Ride the geyser when blue",
     fan: "Fly into the fan", cannon: "Drop into the cannon",
     portal: "Enter the purple portal", flip: "Touch the gravity switch",
     domino: "Knock over the first domino", wheel: "Enter the ring on green",
-    switch: "Silas to the red switch",
+    switch: "Silas to the red switch", relay: "Drag through the bolt to open the exit",
 };
 
 const warnings = {
@@ -109,19 +109,32 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
     let count = actors.filter(a => a.cleared).length;
     let retryUntil = 0;
 
-    function goal() {
+    // Launchers still need a destination for the flight, even while the player
+    // should see only the launcher.
+    function exitGoal() {
         const side = layout.exits?.[count];
         if (!side || side === "switch" || side === "sky") return null;
         const travel = layout.sweep && !reduceMotion;
         // Offset a solo landing pad so it doesn't just mirror the character above it.
         const offset = solo && side === "floor" ? Math.PI / 2 : count * 2;
+        const phase = time * speed + level + offset;
+        // Alternate steady sweeps with a short dwell at each end of the run.
         const wave = layout.devices?.[count] === "domino" ? .86 :
-            travel ? Math.sin(time * speed + level + offset) : (count ? 0.78 : -0.78);
+            !travel ? (count ? .78 : -.78) :
+            (level + count) % 3 === 1 ? Math.tanh(1.65 * Math.sin(phase * .8)) : Math.sin(phase);
         const span = (level <= 16 ? 196 - level * 6 : 147 - room * 6) * scale;
-        if (side === "floor") {
-            return { side, x: width / 2 + wave * Math.min(width * 0.3, 320), y: ground, span };
+        const target = { side, span, ready: true };
+        if (layout.shutter === count && !reduceMotion) {
+            const cycle = (time / (level < 17 ? 3 : 2.45)) % 1;
+            const closed = .42;
+            target.ready = cycle >= closed;
+            // Fraction of the current state left, for the dial on the shutter.
+            target.remaining = target.ready ? (1 - cycle) / (1 - closed) : 1 - cycle / closed;
         }
-        return { side, x: side === "left" ? 0 : width, y: layout.hazard === "lava" ? ground - 330 + wave * 72 : ground - 267 + wave * 95, span };
+        if (side === "floor") {
+            return { ...target, x: width / 2 + wave * Math.min(width * 0.3, 320), y: ground };
+        }
+        return { ...target, x: side === "left" ? 0 : width, y: layout.hazard === "lava" ? ground - 330 + wave * 72 : ground - 267 + wave * 95 };
     }
 
     function checkpoint(index = count) {
@@ -132,18 +145,41 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         const x = width / 2 + offset;
         const y = ground - 64 * scale;
         const ready = reduceMotion || Math.sin(time * speed * 1.4) > -.15;
-        if (kind === "switch") return { kind, x: width / 2, y, ready: true };
-        if (kind === "flip") return { kind, x: solo ? x : width / 2, y: ground - 414, ready: true };
-        if (kind === "wheel") return { kind, x: solo ? x : width / 2, y: ground - (solo ? 333 : 414), ready };
-        if (kind === "portal") {
-            return { kind, x: solo ? x : width / 2, y: ground - 422, outX: width / 2 - offset, outY: ground - 415, ready: true };
+        const phase = time * speed + index * Math.PI;
+        const drift = reduceMotion ? 0 : Math.sin(phase);
+        const lift = reduceMotion ? 0 : Math.sin(phase * 1.3) * 53 * scale;
+        if (kind === "relay") {
+            const lane = solo ? x : width / 2;
+            return { kind, x: lane + drift * Math.min(width * .08, 110), y: ground - 360 + lift, ready: true };
         }
-        return { kind, x, y, ready: kind !== "vent" || ready };
+        if (kind === "switch") return { kind, x: width / 2, y, ready: true };
+        if (kind === "domino") return { kind, x, y, ready: true };
+        if (kind === "flip") return { kind, x: solo ? x : width / 2, y: ground - 380 + lift, ready: true };
+        if (kind === "wheel") return { kind, x: solo ? x : width / 2, y: ground - (solo ? 333 : 380) + lift, ready };
+        if (kind === "portal") {
+            return { kind, x: solo ? x : width / 2, y: ground - 380 + lift, outX: width / 2 - offset, outY: ground - 415, ready: true };
+        }
+        const center = width / 2 + side * Math.min(width * .17, 235);
+        const range = reduceMotion ? 0 : Math.min(width * .17, 215);
+        return { kind, x: center + range * drift, y, center, range, ready: kind !== "vent" || ready };
     }
 
     function nextDevice() {
-        const device = checkpoint();
-        return device?.kind === "domino" && pressed !== null ? null : device;
+        return pressed === null ? checkpoint() : null;
+    }
+
+    function blocker() {
+        let first;
+        for (const actor of actors) {
+            if (actor.cleared || actor.locked) continue;
+            if (actor.moving || actor.openedAt !== null || !propHints[actor.prop]) return null;
+            first ??= actor;
+        }
+        return first;
+    }
+
+    function goal() {
+        return nextDevice() || blocker() ? null : exitGoal();
     }
 
     function hazard() {
@@ -155,7 +191,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
             return { kind, x: 0, y: ground - (96 + 100 * Math.sin(t * 1.65 - 1.35)) * scale };
         }
         if (kind === "hammer") {
-            const pivot = reduceMotion ? width * (count ? .21 : .64) : width / 2 + dx * .18;
+            const pivot = reduceMotion ? width * (level === 43 ? .94 : count ? .21 : .64) : width / 2 + dx * .18;
             const angle = Math.sin(t * 2.4) * Math.min(1.08, width / 680);
             return { kind, x: pivot + 212 * Math.sin(angle), y: (reduceMotion ? 40 : 130) + 212 * Math.cos(angle), angle, pivot, radius: 34 * scale };
         }
@@ -179,7 +215,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
             const spread = Math.min(width * 0.22, 274);
             const direction = level % 2 ? side : -side;
             const bob = travel ? Math.sin(phase * 1.3 + i * Math.PI) * 20 : 0;
-            const drift = layout.slick ? .94 : level > 16 ? .36 : 1;
+            const drift = layout.slick ? .94 : level > 16 || layout.devices ? .36 : 1;
             actor.x = width / 2 + (solo ? sway * spread * drift : side * spread + sway * spread * 0.085 * direction);
             actor.y = ground - 145 + (!solo && level >= 4 ? direction * 24 : 0) + bob;
             if (layout.fragile && !reduceMotion) {
@@ -204,7 +240,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
 
 
     function nearest(x, y) {
-        if (level > 16 && actors.some(a => a.moving && !a.cleared)) return null;
+        if (actors.some(a => a.moving && !a.cleared)) return null;
         let closest, distance = Infinity;
         for (const actor of actors) {
             if (actor.locked || actor.cleared || time < actor.retryAt || actor.doll.held) continue;
@@ -227,13 +263,20 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         if (count === actors.length) return "";
         if (!actors.some(a => a.moving && !a.cleared)) {
             if (time < retryUntil) return retryMessage;
-            const locked = actors.find(a => !a.cleared && !a.locked && a.openedAt === null && propHints[a.prop]);
+            const locked = blocker();
+            if (locked?.prop === "saucer" && locked.ready) return "Green! Grab now";
             if (locked) return propHints[locked.prop];
         }
         const device = nextDevice();
         if (device && actors.some(a => a.flight && !a.cleared)) return device.kind === "flip" ? "Gravity reversed!" : "Lift off!";
+        if (device?.kind === "spring" && device.range) return "Drag onto the moving spring";
         if (device) return directions[device.kind];
         const exit = layout.exits?.[count];
+        if (layout.shutter === count && !reduceMotion) {
+            const name = exit === "floor" ? "pad" : exit + " gate";
+            if (!exitGoal().ready) return "Wait for the " + name + " to open";
+            return exit === "floor" ? "Land on the pad now!" : "Aim for the " + name + " now!";
+        }
         if (level > 16) {
             const warning = warnings[layout.hazard] || (space && "Low gravity") ||
                 (layout.slick && "Slippery ice") || (layout.fragile && "Cracking ice");
@@ -247,7 +290,10 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         const device = nextDevice();
         const target = goal();
         const direction = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "floor" };
-        if (level < 17 || (!device && (!target || direction[key] !== target.side))) return null;
+        // On the first grab from a saucer the player has only seen the green
+        // light. Accept any arrow, just as for launchers with a hidden exit.
+        const justOpened = actor.prop === "saucer" && actor.openedAt === time;
+        if (!device && (!target || (!justOpened && direction[key] !== target.side))) return null;
         actor.keyboard = true;
         return device || target;
     }
@@ -266,10 +312,10 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         }
         // Guide the hip through the launcher. The limbs remain free to swing.
         doll.grab(hip.x, hip.y);
-        const target = goal();
+        const target = exitGoal();
         const distance = target ? Math.hypot(target.x - hip.x, target.y - hip.y) : hip.y;
         const duration = Math.max(kind === "portal" ? .32 : .58, distance / (2100 * scale));
-        actor.flight = { kind, at: time, x: hip.x, y: hip.y, duration };
+        actor.flight = { kind, device, at: time, x: hip.x, y: hip.y, duration };
     }
 
     function fly(actor, dt, target) {
@@ -299,7 +345,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         return !(reduceMotion && actor.keyboard) && d < h.radius + 6 * scale;
     }
 
-    function advance(dt, onClear, onMiss, cancel) {
+    function advance(dt, onClear, onMiss, cancel, onRelay) {
         time += dt;
         positionPads();
         function miss(actor, message) {
@@ -312,6 +358,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         }
         function clear(actor, hit) {
             count++;
+            pressed = null;
             actor.doll.release();
             actor.cleared = true;
             actor.exitTime = time;
@@ -323,18 +370,26 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         for (const actor of actors) {
             if (!actor.moving || actor.cleared) continue;
             const { doll } = actor;
-            const target = goal();
-            const device = nextDevice();
             bounds.bottom = ground + 800;
             if (actor.flight) {
-                const exit = fly(actor, dt, target);
+                const exit = fly(actor, dt, exitGoal());
                 if (exit) clear(actor, exit);
                 continue;
             }
+            const device = nextDevice();
+            const target = device ? null : exitGoal();
             if (space) doll.kick(0, -1110 * scale * dt);
             if (actor.keyboard) {
                 const point = device || target;
-                doll.pull(point.x, point.y);
+                // Line up before crossing the edge, including after a low domino.
+                const held = doll.held;
+                const wait = target && !target.ready;
+                const margin = 80 * scale;
+                if (target?.side === "floor" && (wait || Math.abs(held.x - point.x) > target.span / 2)) {
+                    doll.pull(point.x, ground - margin);
+                } else if (target && target.side !== "floor" && (wait || Math.abs(held.y - point.y) > target.span / 2)) {
+                    doll.pull(point.x === 0 ? margin : width - margin, point.y);
+                } else doll.pull(point.x, point.y);
             }
             if (doll.held && (target || device)) bounds.bottom = ground;
             doll.step(dt, bounds);
@@ -350,8 +405,10 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
                     continue;
                 }
                 if (device.kind === "switch") clear(actor, device);
-                else if (device.kind === "domino") pressed = time;
-                else launch(actor, device, cancel);
+                else if (device.kind === "domino" || device.kind === "relay") {
+                    pressed = time;
+                    if (device.kind === "relay") onRelay?.(device);
+                } else launch(actor, device, cancel);
                 continue;
             }
             const edge = doll.held ? 32 * scale : 0;
@@ -362,10 +419,14 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
             if (!(left || right || up || landed)) continue;
 
             if (device) {
-                miss(actor, "Hit the " + (device.kind === "domino" ? "domino" : "device") + " first");
+                miss(actor, directions[device.kind]);
                 continue;
             }
             if (target) {
+                if (!target.ready) {
+                    miss(actor, "The exit was closed!");
+                    continue;
+                }
                 const correct = target.side === "floor"
                     ? landed && Math.abs(p.x - target.x) <= target.span / 2
                     : (target.side === "right" ? right : left) && Math.abs(p.y - target.y) <= target.span / 2;
@@ -373,7 +434,7 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
                     miss(actor, "Missed! Try again");
                     continue;
                 }
-                if (pressed !== null && time - pressed < .42 && doll.held) continue;
+                if (layout.devices?.[count] === "domino" && time - pressed < .42 && doll.held) continue;
             }
             clear(actor, { x: left ? 0 : right ? width : p.x, y: up ? 0 : landed ? ground : p.y });
         }
@@ -382,6 +443,11 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
     function draw(ctx) {
         const h = hazard();
         if (h) drawHazard(ctx, h, width, ground, scale, reduceMotion ? 0 : time);
+        const flight = actors.find(a => a.flight && !a.cleared)?.flight;
+        if (flight) {
+            // Leave the launcher at the point of contact during lift-off.
+            drawDevice(ctx, flight.device, scale, reduceMotion ? 0 : time, time - flight.at, width, true);
+        }
     }
 
     function drawFront(ctx) {
@@ -392,7 +458,10 @@ export function createStage(level, width, ground, scale, player, reduceMotion, p
         }
         const t = reduceMotion ? 0 : time;
         const device = checkpoint();
-        if (device) drawDevice(ctx, device, scale, t, pressed === null ? 0 : time - pressed, width);
+        if (device && !blocker() && !actors.some(a => a.flight && !a.cleared) &&
+            (device.kind !== "relay" || pressed === null)) {
+            drawDevice(ctx, device, scale, t, pressed === null ? 0 : time - pressed, width);
+        }
         if (cooperative && count) drawDevice(ctx, checkpoint(0), scale, t, 1, width);
     }
 
