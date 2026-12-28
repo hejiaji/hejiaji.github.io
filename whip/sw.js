@@ -1,6 +1,6 @@
 // _scripts/publish-whip.py sets the menu and offline cache version together.
 // List any new game files below.
-const version = "1.0.0";
+const version = "1.0.1";
 const prefix = "whip-ns-";
 const cacheName = prefix + version;
 const scope = self.registration.scope;
