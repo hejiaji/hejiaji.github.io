@@ -1,0 +1,159 @@
+/* The planet curves under the ship, leaving the station's star field visible. */
+#game:has(.sd-game) #landscape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 83% 31% at 50% 119%, #2256bf 47%, #108fe8 76%, #45e7ff 93%,
+        #deffff 98%, #aefaff 99%, #39dcff70 101%, transparent 115%),
+        linear-gradient(transparent 22%, #2b21822e 49%, #27106470);
+}
+
+.arcade.sd-game {
+    inset: max(11.5%, 56px) 0 0;
+    gap: 0;
+}
+.sd-game .ac-prompt span[aria-live] { display: flex; align-items: center; gap: .3em; }
+.sd-sky { position: relative; flex: 1; width: 100%; min-height: 0; }
+.sd-swarm {
+    position: absolute; inset: 0 0 24%; container-type: size;
+    animation: sd-arrive .52s ease-out;
+}
+.sd-target, .sd-boss {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+    aspect-ratio: 1;
+}
+.sd-swarm .sd-target {
+    left: var(--x);
+    top: var(--y);
+    width: min(16vw, 21dvh);
+    width: min(17cqw, 36cqh);
+    min-width: 44px;
+    min-height: 44px;
+    animation: sd-approach var(--speed) var(--delay) linear infinite;
+}
+.sd-rock {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 .48em .28em #1f164d66);
+}
+.sd-rock g { transform-origin: center; animation: sd-roll 9s var(--delay) ease-in-out infinite alternate; }
+.sd-target::before {
+    content: "";
+    position: absolute;
+    inset: -25% 13% 44%;
+    pointer-events: none;
+    background: linear-gradient(transparent, #ffefbd96 64%, #ff8d70);
+    clip-path: polygon(0 100%,9% 24%,25% 50%,38% 0,58% 48%,78% 13%,100% 100%);
+}
+.sd-target:enabled:active .sd-rock { transform: scale(.94); }
+.sd-target:focus-visible { outline-color: #fff; }
+.sd-target[data-state="wrong"] { opacity: .44; filter: grayscale(.75); }
+.sd-target[data-state="wrong"] .sd-rock { animation: shake .32s; }
+.sd-target[data-state="hint"] .sd-rock {
+    filter: drop-shadow(0 0 .85em #ffed56);
+    animation: ac-shine .6s infinite alternate;
+}
+.sd-boss {
+    top: 33%; left: 50%; width: min(30vw, 32dvh); width: min(32cqw, 54cqh);
+    pointer-events: none;
+    filter: drop-shadow(0 .4em 1em #ff795b88);
+    animation: sd-hover 2.8s ease-in-out infinite alternate;
+}
+.sd-boss svg { width: 100%; height: 100%; }
+.sd-game[data-boss=true] .sd-target { width: min(16cqw, 30cqh); animation-name: sd-guard; }
+.sd-base {
+    position: absolute;
+    left: 50%; top: 76%; translate: -50% 0;
+    width: 68%; height: 24%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.sd-ship { filter: drop-shadow(0 .3em .28em #18145470); }
+.sd-base .sd-ship { height: 100%; max-width: 100%; }
+.sd-ship .face { width: 100%; height: 100%; box-shadow: none; }
+.sd-exhaust { transform-box: fill-box; transform-origin: top; animation: sd-thrust .22s ease-in-out infinite alternate; }
+.sd-shield {
+    position: absolute;
+    top: -18%; height: 116%; aspect-ratio: 1.5;
+    border-radius: 50%;
+    border: max(3px, .5em) solid #baffff;
+    background: radial-gradient(transparent 50%, #74ffff66);
+    box-shadow: 0 0 1.5em #62faff, inset 0 0 1.5em #62faff;
+    animation: sd-shield .88s both;
+}
+.sd-shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    stroke: #fff;
+    stroke-width: clamp(4px, .7vw, 11px);
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px #62ffff) drop-shadow(0 0 8px #21faff);
+}
+.sd-shot line { animation: sd-zap .42s ease-out both; }
+.sd-shot line + line { animation-delay: .21s; stroke: #fff8a3; }
+.sd-game[data-win=true] :is(.sd-swarm, .sd-target, .sd-boss, .sd-rock g) { animation-play-state: paused; }
+.sd-game[data-win=true] .sd-base .sd-ship { animation: sd-recoil .4s ease-out; }
+.sd-target[data-state=won] .sd-rock { animation: sd-blast .31s .15s both; }
+.sd-target[data-state=won]::before { display: none; }
+.sd-game[data-win=true] .sd-boss svg { animation: shake .36s .31s; }
+.sd-game[data-win=true][data-final=true] .sd-boss svg { animation: sd-blast .54s .38s both; }
+
+.sd-burst {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(#fff 14%, #fff350 31%, #ff972d 49%, #ff617500 70%);
+    animation: sd-flash .73s .15s both;
+}
+.sd-burst i {
+    position: absolute;
+    left: 46%; top: 44%;
+    width: 8%; height: 12%;
+    border-radius: 1em;
+    animation: sd-fragment .62s .15s both;
+}
+.sd-big { inset: 33% auto auto 50%; width: 34%; aspect-ratio: 1; translate: -50% -50%; }
+.sd-big, .sd-big i { animation-delay: .38s; }
+
+@keyframes sd-arrive { from { transform: translateY(-14%); opacity: .15; } }
+@keyframes sd-approach {
+    0%, 100% { transform: translate(-3%, -12%) scale(.9); }
+    78% { transform: translate(3%, 37%); }
+    87% { transform: translate(0, 39%); }
+}
+@keyframes sd-guard {
+    0%, 100% { transform: translateY(-10%); }
+    75% { transform: translateY(15%); }
+}
+@keyframes sd-roll { from { rotate: -24deg; } to { rotate: 24deg; } }
+@keyframes sd-hover { from { transform: translateY(-3%); } to { transform: translateY(3%); } }
+@keyframes sd-thrust { to { transform: scaleY(.72); } }
+@keyframes sd-shield { from { transform: scale(.6); opacity: 0; } 20%,60% { opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+@keyframes sd-recoil { 30% { transform: translateY(6%); } }
+@keyframes sd-zap { from { opacity: 0; } 16%, 58% { opacity: 1; } to { opacity: 0; } }
+@keyframes sd-blast { 30% { transform: scale(1.13); filter: brightness(2.3); } to { transform: scale(.14) rotate(30deg); opacity: 0; } }
+@keyframes sd-flash { from { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes sd-fragment {
+    from { transform: rotate(var(--angle)); }
+    to { transform: rotate(var(--angle)) translateY(-530%) rotate(145deg); }
+}
+@media (max-aspect-ratio: 9/10) {
+    .arcade.sd-game { top: max(10%, 64px); }
+    .sd-swarm .sd-target { left: var(--px); top: var(--py); width: min(27cqw, 30cqh); }
+    .sd-game[data-boss=true] .sd-target { width: min(24cqw, 25cqh); }
+    .sd-boss { width: min(41cqw, 46cqh); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sd-shot, .sd-burst { display: none; }
+    .sd-target:is([data-state=won], [data-state=hint]) { outline: 5px solid #ffed56; }
+    .sd-game[data-win=true][data-final=true] .sd-boss { opacity: .25; }
+}

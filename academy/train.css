@@ -1,6 +1,10 @@
 /* Leave room for a seventh carriage while keeping the wheels on the rails. */
 #game #railway.with-cat { height: min(13.8vw, 18.6dvh); }
 #game #railway.with-cat[data-size="5"] { height: min(15.5vw, 18.6dvh); }
+#railway[data-size="8"] { max-height: 13vw; }
+#railway.with-cat[data-size="8"] { max-height: 11.4vw; }
+#railway[data-size="10"] { max-height: 10.8vw; }
+#railway.with-cat[data-size="10"] { max-height: 9.6vw; }
 .passenger { position: relative; height: 100%; aspect-ratio: 180/172; }
 .passenger > svg, .engine svg { width: 100%; height: 100%; }
 .pet-seat {

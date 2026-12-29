@@ -40,3 +40,7 @@ The original `purr` and `ukulele` cues were synthesized locally with modulated h
 ## Platform game
 
 The original `jump`, `spring`, `star` and `fish` effects were synthesized locally with pitch sweeps, damped harmonics and filtered noise. Each is a mono, 16-bit, 24 kHz WAV file.
+
+## Space Defender
+
+`laser.wav` and `shield.wav` are original synthesized sound effects. The laser combines a downward sweep with a short filtered noise burst. The shield uses a softer rising and falling sweep.
