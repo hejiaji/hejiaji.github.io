@@ -1,0 +1,164 @@
+#connect {
+    position: absolute;
+    inset: max(13%, 62px) 25% 22%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: min(1.2em, 1.45dvh);
+}
+.connect-prompt {
+    position: relative;
+    padding: .28em .95em;
+    font-size: max(17px, 2.15em);
+    color: #164b8e;
+    border: .14em solid white;
+    border-radius: 5em;
+    background: #edfaff;
+    box-shadow: 0 .16em #5ba5ca, 0 .23em .28em #1836613b;
+}
+.connect-prompt span { text-wrap: balance; }
+.connect-prompt b {
+    display: flex;
+    white-space: nowrap;
+    align-items: center;
+    color: #9f4605;
+}
+.connect-board {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    padding: .6em 1.2em;
+    border: max(3px, .48em) solid white;
+    border-radius: 3.3em;
+    background: radial-gradient(#e9dcc0 8%, transparent 10%) 50% 50% / 1.4em 1.4em, #fff9e8;
+    box-shadow: 0 .58em #eba852, 0 1em 1.5em #27426a54, inset 0 .32em .5em #9c6b2733;
+}
+.connect-field {
+    position: relative;
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+    touch-action: none;
+}
+.connect-field > svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: clamp(9px, 1.18em, 18px);
+    stroke-linecap: round;
+    pointer-events: none;
+}
+.connect-field path + path { stroke-width: clamp(5px, .72em, 12px); }
+.connect-field .retry path + path { stroke-dasharray: 6 11; }
+.connect-field > div {
+    width: 25%;
+    display: grid;
+    grid-auto-rows: 1fr;
+    grid-template-columns: 100%;
+    container-type: size;
+}
+.connect-field button {
+    position: relative;
+    min-height: 0;
+    cursor: grab;
+    touch-action: none;
+}
+.connect-field button:enabled:is(:hover,:active) { transform: none; }
+.connect-field button:active { cursor: grabbing; }
+.connect-field button:disabled { cursor: default; opacity: 1; }
+.connect-field button span {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    left: 0;
+    width: 77%;
+    height: 80%;
+    padding-right: 6%;
+    border-radius: .39em;
+    color: #833908;
+    background: linear-gradient(#ffef96, #ffca44);
+    box-shadow: inset 0 0 0 .055em #f8ac23, 0 .075em #d07414;
+    font-size: min(9vw, 5.8dvh);
+    font-size: min(49cqw, 10.6cqh);
+    line-height: 1;
+}
+.smalls button span {
+    left: auto;
+    right: 0;
+    padding: 0 0 0 6%;
+    color: #10488f;
+    background: linear-gradient(#b2f4ff, #69c9ff);
+    box-shadow: inset 0 0 0 .055em #47aeef, 0 .075em #2178bf;
+}
+.connect-field button i {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 24%;
+    aspect-ratio: 1;
+    left: 80%;
+    transform: translateX(-50%);
+    color: white;
+    background: white;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 max(3px, .38em) #6987ab, 0 2px 4px #15375d33;
+}
+.smalls button i { left: 20%; }
+.connect-field .done span {
+    color: var(--cord);
+    background: white;
+    box-shadow: inset 0 0 0 .065em var(--cord);
+}
+.connect-field .done i, .connect-field .selected i {
+    background: var(--cord);
+    box-shadow: 0 0 0 max(2px, .25em) white;
+}
+.connect-field .done .check { width: 72%; height: 72%; }
+.connect-field .suggested i {
+    background: #ffe048;
+    box-shadow: inset 0 0 0 .32em #dd7010;
+    animation: socket-pulse 1.05s ease-in-out infinite alternate;
+}
+.connect-field .selected span {
+    background: #fff396;
+    box-shadow: inset 0 0 0 .07em #ff9029, 0 0 0 .075em #ffca2a;
+}
+.connect-field .wrong span {
+    animation: shake .34s;
+    color: #ae1634;
+    background: #ffdcdb;
+    box-shadow: inset 0 0 0 .06em #f04c5a;
+}
+@keyframes socket-pulse {
+    to { box-shadow: inset 0 0 0 .32em #dd7010, 0 0 0 .55em #ffbf3477; }
+}
+#game[data-mode=pair][data-page=lesson] #railway { max-height: min(16vw, 16.8dvh); }
+@media (max-aspect-ratio: 6/5) {
+    #connect { inset-inline: 23%; bottom: 21%; }
+    .connect-prompt { font-size: max(17px, 2.6em); }
+    [data-mode=pair][data-page=lesson] #cast canvas { height: 32em; }
+    [data-mode=pair][data-page=lesson] #silas { left: 12%; }
+    [data-mode=pair][data-page=lesson] #nolan { right: 12%; }
+}
+@media (max-aspect-ratio: 9/10) {
+    #connect { inset: max(10%, 65px) 7% max(15%, 21vw); justify-content: end; gap: 2em; }
+    .connect-prompt { max-width: 53%; min-height: 2.4em; font-size: max(16px, 3.3em); padding: .35em .64em; margin: auto; }
+    .connect-board { flex: 0 0 79%; border-radius: 5em; padding: 1em 2em; }
+    [data-mode=pair][data-page=lesson] #cast canvas { bottom: auto; top: max(8.2%, 57px); height: min(29em, 16%); }
+    [data-mode=pair][data-page=lesson] #silas { left: 15.5%; }
+    [data-mode=pair][data-page=lesson] #nolan { right: 15.5%; }
+}
+@media (max-aspect-ratio: 3/5) {
+    #connect { inset-inline: 4%; bottom: max(12%, 22vw); }
+    .connect-board { flex-basis: 81%; }
+    .connect-prompt { max-width: 57%; }
+    [data-mode=pair][data-page=lesson] #cast canvas { top: 10%; height: 29em; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+    #connect { inset: 15% 22% 17%; }
+    .connect-prompt { font-size: 15px; padding: .15em .7em; }
+    .connect-board { padding-block: 0; }
+    [data-mode=pair][data-page=lesson] #cast canvas { height: 46%; }
+    #game[data-mode=pair][data-page=lesson] #railway { max-height: 13dvh; }
+}

@@ -72,10 +72,6 @@
 }
 .ac-rider { transition: left .16s ease-out; }
 .ac-orbit[data-win="true"] .ac-rider svg { animation: ac-lift .87s .15s ease-in both; }
-.ac-orchard .ac-rider { height: 30%; }
-.ac-orchard .ac-item { position: absolute; height: 43%; top: 0; animation: ac-fall 4s var(--offset) ease-in infinite; }
-.ac-orchard .ac-lane[data-state="won"] .ac-item { animation: ac-catch .5s .08s ease-in both; }
-.ac-orchard[data-win="true"] .ac-rider svg { animation: pop .5s .5s; }
 .ac-rescue .ac-tool {
     cursor: grab;
     pointer-events: auto;
@@ -115,16 +111,6 @@
     85% { transform: translateY(-130%) scale(.74); }
     100% { transform: translateY(-135%) scale(.1); opacity: 0; }
 }
-@keyframes ac-fall {
-    0% { transform: translateY(-10%) scale(.79); opacity: .65; }
-    11% { opacity: 1; }
-    72% { transform: translateY(84%); opacity: 1; }
-    98%, 100% { transform: translateY(113%) scale(.76); opacity: .65; }
-}
-@keyframes ac-catch {
-    from { transform: translateY(var(--fall-from)); }
-    to { transform: translateY(146%) scale(.29); opacity: 0; }
-}
 @keyframes ac-open { to { transform: translateY(-68%) rotate(-15deg); opacity: 0; } }
 @keyframes ac-hop {
     from { transform: translateY(12%) scale(.85); opacity: 0; }
@@ -153,8 +139,6 @@
     .ac-guide { font-size: 3.7vw; }
     .ac-rider, .ac-tool { height: 35%; width: 35%; }
     .ac-tool { width: 46%; }
-    .ac-orchard .ac-rider { height: 21%; }
-    .ac-orchard .ac-item { height: 37%; }
     .ac-balloons .ac-lanes { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .ac-bubbles .ac-item { animation-duration: 3.4s; }
 }

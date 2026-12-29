@@ -1,0 +1,100 @@
+#game[data-page=tracks] #trip { display: flex; }
+#game[data-page=tracks] #railway { max-height: min(16vw, 16.8dvh); }
+#letter-tracks {
+    position: absolute;
+    inset: max(12.8%, 62px) 25% 21%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.55em;
+}
+#letter-tracks .ac-prompt {
+    font-size: max(17px, 2.18em);
+    border-radius: 2em;
+    padding-inline: .95em .7em;
+    min-height: 42px;
+    flex: none;
+}
+#letter-tracks .ac-prompt span { text-wrap: balance; }
+.lt-board {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    background: radial-gradient(#ecdfbc 8%, transparent 10%) 50% 50% / 1.55em 1.55em, #fffced;
+    border: max(4px, .55em) solid white;
+    border-radius: 3em;
+    box-shadow: 0 .6em #e49c38, 0 1em 1.3em #17365a52, inset 0 .25em .4em #a8672333;
+}
+.lt-board::before, .lt-board::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 2.6%;
+    width: 1.65em;
+    background: radial-gradient(circle, #fff99a 0 18%, #ffcb40 22% 48%, #eb9534 52% 68%, transparent 72%)
+        50% 3% / 100% 1.65em no-repeat;
+    pointer-events: none;
+}
+.lt-board::after { left: auto; right: 2.6%; }
+.lt-board > svg {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    border-radius: inherit;
+}
+.lt-board > svg:active { cursor: grabbing; }
+.lt-board > svg:focus-visible { outline: 4px dashed #245ab7; outline-offset: -5px; }
+.lt-engine { filter: drop-shadow(0 3px 2px #14284744); animation: lt-arrive .36s ease-out; }
+.lt-pulse { animation: lt-pulse 1.45s infinite; }
+.lt-puff { animation: lt-puff 1.45s ease-out infinite both; }
+.lt-puff + .lt-puff { animation-delay: -.75s; }
+.lt-goal { animation: lt-shine 1s ease-in-out infinite alternate; }
+.lt-earned { animation: lt-arrive .48s ease-out; }
+@keyframes lt-pulse {
+    from { opacity: .95; transform: scale(1.05); }
+    to { opacity: 0; transform: scale(1.56); }
+}
+@keyframes lt-arrive {
+    from { transform: scale(.46); }
+    55% { transform: scale(1.14); }
+}
+@keyframes lt-puff {
+    from { opacity: 0; }
+    28% { opacity: 1; }
+    to { transform: translate(-13px, -23px); opacity: 0; }
+}
+@keyframes lt-shine {
+    from { transform: scale(.94) rotate(-5deg); }
+    to { transform: scale(1.08) rotate(5deg); filter: drop-shadow(0 0 5px #ffbe2a); }
+}
+@media (max-aspect-ratio: 6/5) {
+    #letter-tracks { inset-inline: 23%; }
+    #letter-tracks .ac-prompt { font-size: max(17px, 2.55em); }
+    [data-page=tracks] #cast canvas { height: 32em; }
+    [data-page=tracks] #silas { left: 12%; }
+    [data-page=tracks] #nolan { right: 12%; }
+}
+@media (max-aspect-ratio: 9/10) {
+    #letter-tracks { inset: max(10%, 62px) 9% max(14%, 21vw); gap: 2em; }
+    #letter-tracks .ac-prompt { max-width: 60%; margin: auto; font-size: max(16px, 3.2em); }
+    .lt-board { flex: 0 0 min(79%, 78vw); border-radius: 5em; }
+    [data-page=tracks] #cast canvas { top: max(8.5%, 56px); bottom: auto; height: min(31em, 16.5%); }
+    [data-page=tracks] #silas { left: 15%; }
+    [data-page=tracks] #nolan { right: 15%; }
+}
+@media (max-aspect-ratio: 3/5) {
+    #letter-tracks { inset-inline: 3.5%; bottom: max(14%, 22vw); }
+    #letter-tracks .ac-prompt { max-width: 56%; }
+    .lt-board { flex-basis: 72%; overflow: hidden; }
+    .lt-board > svg { width: 118%; margin-left: -9%; }
+    .lt-board:focus-within { outline: 3px solid #245ab7; }
+    .lt-board > svg:focus { outline: none; }
+    [data-page=tracks] #cast canvas { top: 11%; height: 31em; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+    #game[data-page=tracks] #railway { max-height: 13dvh; }
+    #letter-tracks { inset: max(15%, 52px) 23% 17%; gap: 1.3em; }
+    #letter-tracks .ac-prompt { min-height: 30px; font-size: 14px; }
+    [data-page=tracks] #cast canvas { height: 46%; }
+}
