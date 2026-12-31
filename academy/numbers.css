@@ -1,0 +1,185 @@
+/* Both free-play activities sit above the two station routes. */
+.math-routes { grid-template-rows: 17% repeat(2, minmax(0, 1fr)); }
+.number-activities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2em; }
+.number-activities .tile {
+    --top: #a5efff;
+    --base: #59c6ff;
+    --edge: #1370c8;
+    gap: .68em;
+    border-radius: 1.75em;
+    box-shadow: inset 0 .26em .04em #fff7, 0 .43em var(--edge), 0 .64em .6em #25446138;
+}
+.number-activities .number-puzzle-start {
+    --top: #eedaff;
+    --base: #bf99ff;
+    --edge: #854bd4;
+    color: #3d206c;
+}
+.number-activities span { font-size: min(2.22em, 3.4dvh); line-height: 1.12; text-shadow: 0 .055em #fff9; }
+.number-activities span:lang(zh) { font-size: min(2.45em, 3.65dvh); }
+.number-activities b {
+    transform: rotate(-8deg);
+    padding: .1em .22em;
+    font-size: 1.83em;
+    background: #fffeea;
+    color: #1265ba;
+    border-radius: .32em;
+    box-shadow: 0 .1em #266baf;
+}
+.number-activities .puzzle { font-size: 2.6em; transform: rotate(-12deg); filter: drop-shadow(0 .07em white); }
+@media (min-aspect-ratio: 9/10) {
+    #lobby.math h1 { height: 25%; }
+    .math-routes { top: 25%; gap: 1.55em; }
+}
+
+/* Four rows of five keep the same position for 10 and 20 in both activities. */
+#learn:is(.number-lesson, .number-puzzle) .keys {
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+}
+.number-lesson .keys { height: 65%; }
+.number-card {
+    width: 84%;
+    height: 31%;
+    display: grid;
+    grid-template: minmax(0, 1fr) / 31% minmax(0, 1fr);
+    padding: .72em 1em;
+    background: var(--cream);
+    border: max(3px, .37em) solid white;
+    border-radius: 2.5em;
+    box-shadow: 0 .55em #e7ad59, 0 .8em 1.3em #17316b40;
+}
+.hear-number {
+    position: relative;
+    flex-direction: column;
+    line-height: 1;
+    gap: .38em;
+    border-right: .23em dashed #f2ce8b;
+    padding-right: 1em;
+}
+.hear-number strong { font-size: min(7em, 9dvh); color: #df384e; }
+.hear-number span { font-size: min(2.63em, 3.7dvh); color: #155dbe; }
+.hear-number .icon {
+    position: absolute;
+    top: -.72em;
+    left: -.9em;
+    font-size: min(2.3em, 3.9dvh);
+    width: 1.8em;
+    height: 1.8em;
+    border: .12em solid white;
+    padding: .23em;
+    border-radius: 50%;
+    background: #d7f4ff;
+    color: #1469aa;
+    box-shadow: 0 .1em #51a6db;
+}
+.count-along {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: .5em;
+    justify-items: center;
+    padding-left: 1em;
+}
+.count-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .33em;
+    min-width: 6.6em;
+    padding: .2em .7em;
+    font-size: min(1.94em, 2.87dvh);
+    line-height: 1.1;
+    border-radius: 2em;
+    color: #fff;
+    background: #098266;
+    box-shadow: 0 .1em #055c50;
+}
+.count-label svg { width: .86em; height: .86em; }
+.count-along[aria-pressed=true] .count-label { background: #1469ba; box-shadow: 0 .1em #0c4884; }
+.frames {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6em;
+    width: 100%;
+    height: 100%;
+}
+.ten-frame {
+    flex: 1;
+    min-width: 0;
+    max-width: 23em;
+    height: 100%;
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    background: #ffdfcb;
+    border-radius: 1em;
+    padding: .26em;
+    box-shadow: inset 0 0 0 .16em #eca66c;
+}
+.ten-frame + .ten-frame { background: #d6f2ff; box-shadow: inset 0 0 0 .16em #7dc7e6; }
+.ten-frame .empty-slot {
+    width: 65%;
+    aspect-ratio: 1;
+    max-height: 72%;
+    border-radius: 50%;
+    background: #fff9;
+    border: max(1px, .14em) dashed #8246244d;
+}
+.counter, .counter svg { width: 100%; height: 100%; }
+.counter[data-next=true] { opacity: .22; }
+.counter[data-current=true] { animation: pop .41s; filter: drop-shadow(0 0 .19em white); }
+
+/* The number board ends at 20, so the hint belongs with the loose pieces. */
+.number-puzzle .puzzle-hint {
+    --top: #eee1ff;
+    --base: #ceaaff;
+    color: #3c1d77;
+    font-size: .82em;
+    line-height: 1;
+    border: .09em solid white;
+    padding: .12em .54em;
+    box-shadow: 0 .11em #804bad;
+    gap: .2em;
+}
+.number-puzzle .puzzle-hint .bulb { font-size: 1.15em; }
+.number-puzzle .puzzle-piece span { font-size: min(3.75em, 6dvh); }
+
+@media (max-aspect-ratio: 9/10) {
+    [data-page=home][data-subject=math] #cast canvas { bottom: 57%; height: 19%; }
+    [data-page=home][data-subject=math] .peek { bottom: 59%; }
+    .math-routes { top: 43%; gap: 1.3em; }
+    .number-activities span, .number-activities span:lang(zh) { font-size: 2.16em; }
+    .number-activities .puzzle { font-size: 2.35em; }
+    .number-lesson .keys { height: 64%; }
+    .number-card {
+        width: 55%;
+        grid-template: 33% minmax(0, 1fr) / minmax(0, 1fr);
+        padding: .3em .65em .68em;
+        font-size: 1.52em;
+        gap: .3em;
+    }
+    .hear-number { flex-direction: row; border: none; padding: 0; gap: 1em; }
+    .hear-number strong { font-size: min(4.4em, 5.7dvh); }
+    .hear-number span { font-size: min(2.68em, 3.45dvh); }
+    .hear-number .icon { left: auto; top: -.54em; right: -.74em; }
+    .count-along { padding: 0; }
+    .count-label { font-size: min(2em, 2.42dvh); }
+    .number-puzzle .piece-tray { width: 56%; }
+    .number-puzzle .puzzle-title { font-size: min(1.83em, 2.38dvh); gap: .36em; }
+    .number-puzzle .puzzle-hint span { display: none; }
+    .number-puzzle .puzzle-hint { padding: .26em; font-size: 1.08em; }
+}
+@media (max-aspect-ratio: 3/5) {
+    .math-routes { top: 45%; }
+    [data-page=home][data-subject=math] #cast canvas { bottom: 55%; height: 16.5%; }
+    .number-card { width: 61%; height: 30%; font-size: 1.96em; }
+    .number-puzzle .piece-tray { width: 61%; }
+}
+@media (min-aspect-ratio: 9/10) and (max-height: 550px) {
+    .number-card { margin-right: 8%; width: 77%; padding: .34em .68em; }
+    .number-puzzle .puzzle-hint span { display: none; }
+}
+@media (min-aspect-ratio: 9/10) and (max-width: 640px) {
+    .number-card { max-width: calc(100vw - 318px); margin-right: 5%; }
+}
